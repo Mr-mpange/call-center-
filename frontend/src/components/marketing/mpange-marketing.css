@@ -2352,6 +2352,12 @@
   font-size: 0.96rem;
 }
 
+.mp-mkt-root .mp-mkt-billing-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0 0 1.5rem;
+}
 .mp-mkt-root .mp-mkt-pricing-interactive-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr);
@@ -2384,9 +2390,37 @@
   gap: 0.6rem;
 }
 
+.mp-mkt-root .mp-mkt-scope-selected {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 0.35rem 0.7rem;
+  min-width: 9.5rem;
+  color: var(--mp-text-dark-muted);
+  font-family: var(--mp-font-mono);
+  font-size: 11px;
+  text-align: right;
+}
+.mp-mkt-root .mp-mkt-live-price {
+  display: inline-block;
+  min-width: 8.6rem;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  letter-spacing: 0.01em;
+  animation: mpPriceIn 200ms var(--mp-ease) both;
+}
+@keyframes mpPriceIn {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
 .mp-mkt-root .mp-mkt-choice-btn {
-  min-height: 44px;
-  padding: 0.55rem 1rem;
+  min-height: 58px;
+  padding: 0.5rem 0.9rem;
   border-radius: 2px;
   border: 1px solid var(--mp-line-dark);
   background: var(--mp-paper-bright);
@@ -2395,6 +2429,12 @@
   font-size: 0.9rem;
   font-weight: 500;
   cursor: pointer;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.15rem;
+  max-width: 100%;
   transition:
     background-color 180ms var(--mp-ease),
     color 180ms var(--mp-ease),
@@ -2414,6 +2454,16 @@
   background: var(--mp-ink);
   color: var(--mp-text-light);
   border-color: var(--mp-ink);
+}
+.mp-mkt-root .mp-mkt-choice-btn .mp-mkt-live-price,
+.mp-mkt-root .mp-mkt-module-btn .mp-mkt-live-price {
+  min-width: 0;
+  font-family: var(--mp-font-mono);
+  font-size: 11px;
+  color: var(--mp-blue);
+}
+.mp-mkt-root .mp-mkt-choice-btn.is-active .mp-mkt-live-price {
+  color: #93c5fd;
 }
 
 .mp-mkt-root .mp-mkt-module-grid {
@@ -2486,8 +2536,7 @@
 }
 
 .mp-mkt-root .mp-mkt-quote-summary {
-  position: sticky;
-  top: 96px;
+  position: static;
 }
 
 .mp-mkt-root .mp-mkt-quote-card {
@@ -2541,6 +2590,43 @@
   font-size: 0.92rem;
   color: var(--mp-text-light);
   font-weight: 500;
+}
+.mp-mkt-root .mp-mkt-quote-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+.mp-mkt-root .mp-mkt-quote-line .mp-mkt-live-price,
+.mp-mkt-root .mp-mkt-quote-totals .mp-mkt-live-price {
+  min-width: 8.6rem;
+  text-align: right;
+  color: #f2efe8;
+  font-family: var(--mp-font-mono);
+  font-size: 12px;
+}
+.mp-mkt-root .mp-mkt-quote-totals {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0 0 1.25rem;
+}
+.mp-mkt-root .mp-mkt-quote-totals div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  min-height: 1.4rem;
+}
+.mp-mkt-root .mp-mkt-quote-totals div:not(.is-current) span:first-child,
+.mp-mkt-root .mp-mkt-quote-totals div:not(.is-current) .mp-mkt-live-price {
+  color: var(--mp-text-light-muted);
+}
+.mp-mkt-root .mp-mkt-quote-totals span:first-child {
+  font-family: var(--mp-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mp-text-light-muted);
 }
 
 .mp-mkt-root .mp-mkt-quote-actions {
@@ -3487,7 +3573,12 @@
   z-index: 1;
   height: 56%;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(4, 8, 18, 0) 0%, rgba(4, 8, 18, 0.55) 42%, rgba(4, 8, 18, 0.88) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(4, 8, 18, 0) 0%,
+    rgba(4, 8, 18, 0.55) 42%,
+    rgba(4, 8, 18, 0.88) 100%
+  );
 }
 .mp-mkt-root .mp-mkt-scene-overlay {
   position: absolute;
@@ -3614,6 +3705,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .mp-mkt-root .mp-mkt-live-price {
+    animation: none;
+  }
   .mp-mkt-root .mp-mkt-work-head {
     animation: none;
   }
