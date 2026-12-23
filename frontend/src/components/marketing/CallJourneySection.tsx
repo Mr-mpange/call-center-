@@ -1,12 +1,15 @@
 import React, { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Check } from "lucide-react";
 import { SectionWatermark } from "./SectionWatermark";
+import { cappedPeakScale, ventraFrameScale, ventraImageShift } from "./scrollMotion";
+import { StageBackdrop, type SceneId } from "./StageBackdrop";
 
 type JourneyStep = {
   id: string;
   num: string;
   label: string;
   shortSummary: string;
+  overlayQuote: string;
   statusTag: string;
   timestamp: string;
   callerLine: string;
@@ -14,6 +17,7 @@ type JourneyStep = {
   agentHandles: string;
   businessEscalation: string;
   recordedOutcome: string[];
+  scene: SceneId;
 };
 
 const JOURNEY_STEPS: JourneyStep[] = [
@@ -23,6 +27,7 @@ const JOURNEY_STEPS: JourneyStep[] = [
     label: "Incoming call",
     shortSummary:
       "A customer dials the business phone number; Mpange identifies the tenant workspace immediately.",
+    overlayQuote: "The business line is ringing.",
     statusTag: "INCOMING SIGNAL · BUSINESS LINE",
     timestamp: "09:14:02 EAT",
     callerLine:
@@ -37,6 +42,7 @@ const JOURNEY_STEPS: JourneyStep[] = [
       "Caller ID & business phone number logged to active call records",
       "Customer history matched in Kili Coastal Ferries' tenant workspace",
     ],
+    scene: "journey-01-incoming",
   },
   {
     id: "greeting-or-ivr",
@@ -44,6 +50,7 @@ const JOURNEY_STEPS: JourneyStep[] = [
     label: "Greeting or IVR",
     shortSummary:
       "The caller hears the business's customized greeting and selects a department via the IVR menu.",
+    overlayQuote: "Press 1 for bookings.",
     statusTag: "CUSTOM GREETING · IVR MENU",
     timestamp: "09:14:06 EAT",
     callerLine:
@@ -58,6 +65,7 @@ const JOURNEY_STEPS: JourneyStep[] = [
       "Greeting played: Kili Coastal Ferries (Kiswahili / English)",
       "IVR selection recorded: Option 1 → Bookings queue",
     ],
+    scene: "journey-02-ivr",
   },
   {
     id: "agent-connection",
@@ -65,6 +73,7 @@ const JOURNEY_STEPS: JourneyStep[] = [
     label: "Agent connection",
     shortSummary:
       "Sequential or simultaneous routing connects a human agent with customer history already on screen.",
+    overlayQuote: "Neema has the booking on screen.",
     statusTag: "LIVE AGENT · NEEMA M.",
     timestamp: "09:14:11 EAT",
     callerLine:
@@ -79,6 +88,7 @@ const JOURNEY_STEPS: JourneyStep[] = [
       "Connected via WebRTC softphone to Operator Neema M.",
       "Verified customer contact & booking reference #KF-4821",
     ],
+    scene: "journey-03-agent",
   },
   {
     id: "resolution-or-escalation",
@@ -86,6 +96,7 @@ const JOURNEY_STEPS: JourneyStep[] = [
     label: "Resolution or escalation",
     shortSummary:
       "The agent resolves approved requests directly or escalates a structured ticket to the organization team.",
+    overlayQuote: "Saturday seats are confirmed.",
     statusTag: "RESOLVED + TICKET ESCALATION",
     timestamp: "09:16:21 EAT",
     callerLine:
@@ -100,6 +111,7 @@ const JOURNEY_STEPS: JourneyStep[] = [
       "Booking updated: Fri 14:00 → Sat 10:00 (2 seats confirmed)",
       "Escalation ticket assigned to Operations Duty Manager (fee waiver)",
     ],
+    scene: "journey-04-escalation",
   },
   {
     id: "recorded-outcome",
@@ -107,6 +119,7 @@ const JOURNEY_STEPS: JourneyStep[] = [
     label: "Recorded outcome",
     shortSummary:
       "The call record, ticket status, and follow-up activity are saved together in the workspace.",
+    overlayQuote: "The call record is saved.",
     statusTag: "RECORDED · WORKSPACE UPDATED",
     timestamp: "09:17:04 EAT",
     callerLine:
@@ -121,12 +134,14 @@ const JOURNEY_STEPS: JourneyStep[] = [
       "Call record & duration saved under Kili Coastal Ferries",
       "Support ticket #ESC-119 active · Follow-up callback scheduled",
     ],
+    scene: "journey-05-recorded",
   },
 ];
 
 export function CallJourneySection() {
   const [activeIndex, setActiveIndex] = useState(0);
   const trackRef = useRef<HTMLDivElement | null>(null);
+  const frameRef = useRef<HTMLDivElement | null>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const manualLockUntilRef = useRef(0);
 
@@ -137,22 +152,45 @@ export function CallJourneySection() {
     if (prefersReduced) return;
 
     let rafId = 0;
+    const applyFrameMotion = (localProgress: number) => {
+      const frame = frameRef.current;
+      if (!frame) return;
+      const peak = cappedPeakScale(frame.offsetWidth, window.innerWidth);
+      const scale = ventraFrameScale(localProgress, peak);
+      frame.style.transform = `scale(${scale.toFixed(4)})`;
+      const media = frame.querySelector<HTMLElement>(".mp-mkt-scene-media");
+      if (media) {
+        media.style.transform = `translate3d(0, ${ventraImageShift(localProgress).toFixed(2)}%, 0) scale(1.07)`;
+      }
+    };
+
     const updateFromScroll = () => {
       rafId = 0;
-      if (window.innerWidth < 1024) return;
-      if (Date.now() < manualLockUntilRef.current) return;
       const track = trackRef.current;
       if (!track) return;
 
       const rect = track.getBoundingClientRect();
-      const scrollable = rect.height - window.innerHeight;
-      if (scrollable <= 40) return;
-
+      const scrollable = Math.max(1, rect.height - window.innerHeight);
       const progress = Math.min(1, Math.max(0, -rect.top / scrollable));
-      const nextIndex = Math.min(
-        JOURNEY_STEPS.length - 1,
-        Math.floor(progress * JOURNEY_STEPS.length),
-      );
+      const raw = progress * JOURNEY_STEPS.length;
+      const nextIndex = Math.min(JOURNEY_STEPS.length - 1, Math.floor(raw));
+      const local =
+        nextIndex === JOURNEY_STEPS.length - 1 ? Math.min(1, raw - nextIndex) : raw - nextIndex;
+      if (window.innerWidth < 1024) {
+        const frame = frameRef.current;
+        if (frame) {
+          const frameRect = frame.getBoundingClientRect();
+          const travel = Math.max(1, window.innerHeight + frameRect.height);
+          const seen = Math.min(1, Math.max(0, (window.innerHeight - frameRect.top) / travel));
+          applyFrameMotion(seen);
+        }
+        return;
+      }
+
+      applyFrameMotion(progress >= 1 ? 1 : local);
+
+      if (Date.now() < manualLockUntilRef.current) return;
+      if (scrollable <= 40) return;
       setActiveIndex((prev) => (prev === nextIndex ? prev : nextIndex));
     };
 
@@ -199,7 +237,6 @@ export function CallJourneySection() {
   };
 
   const current = JOURNEY_STEPS[activeIndex] ?? JOURNEY_STEPS[0]!;
-  const progressPct = ((activeIndex + 1) / JOURNEY_STEPS.length) * 100;
 
   return (
     <section
@@ -294,147 +331,52 @@ export function CallJourneySection() {
                 })}
               </div>
 
-              {/* Right: Sharp Ventra-style Browser/Console Frame */}
-              <div
-                id="journey-panel"
-                role="tabpanel"
-                aria-labelledby={`journey-tab-${current.id}`}
-                aria-live="polite"
-                className="mp-mkt-console-frame"
-              >
-                <div className="mp-mkt-console-chrome">
-                  <div className="mp-mkt-console-dots" aria-hidden="true">
-                    <span />
-                    <span />
-                    <span />
+              <div className="mp-mkt-journey-visual">
+                <div className="mp-mkt-journey-frame-slot">
+                  <div ref={frameRef} className="mp-mkt-console-scene">
+                    <StageBackdrop
+                      scene={current.scene}
+                      eager={activeIndex === 0}
+                      overlay={
+                        <>
+                          <p className="mp-mkt-scene-kicker">{current.statusTag}</p>
+                          <p className="mp-mkt-scene-quote">{current.overlayQuote}</p>
+                        </>
+                      }
+                    />
                   </div>
-                  <div className="mp-mkt-boxed-tag" style={{ color: "var(--mp-text-light)" }}>
-                    Example · Ref #KF-4821 · Step {current.num}/05
-                  </div>
-                  <span className="mp-mkt-mono" style={{ color: "#93c5fd" }}>
-                    {current.timestamp}
-                  </span>
                 </div>
 
-                <div className="mp-mkt-console-progress" aria-hidden="true">
-                  <div
-                    className="mp-mkt-console-progress-fill"
-                    style={{ width: `${progressPct}%` }}
-                  />
-                </div>
-
-                <div className="mp-mkt-console-body">
-                  <div>
-                    <div
-                      className="mp-mkt-mono"
-                      style={{ color: "#93c5fd", marginBottom: "0.45rem" }}
-                    >
-                      {current.statusTag}
-                    </div>
-                    <div
-                      style={{
-                        borderLeft: "2px solid rgba(255,255,255,0.22)",
-                        paddingLeft: "0.95rem",
-                      }}
-                    >
-                      <div
-                        className="mp-mkt-mono"
-                        style={{ color: "#94a3b8", marginBottom: "0.25rem" }}
-                      >
-                        Customer · Amina Hassan (Example)
-                      </div>
-                      <p style={{ margin: 0, fontSize: "0.93rem", color: "#e2e8f0" }}>
-                        {current.callerLine}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div
-                    style={{
-                      borderLeft: "2px solid var(--mp-accent)",
-                      paddingLeft: "0.95rem",
-                      background: "rgba(37, 99, 235, 0.08)",
-                      padding: "0.85rem 1rem",
-                    }}
-                  >
-                    <div
-                      className="mp-mkt-mono"
-                      style={{ color: "#93c5fd", marginBottom: "0.3rem" }}
-                    >
-                      Mpange Workspace · {current.label}
-                    </div>
-                    <p style={{ margin: 0, fontSize: "0.93rem", color: "#f8fafc" }}>
-                      {current.agentLine}
-                    </p>
-                  </div>
-
+                <div
+                  id="journey-panel"
+                  role="tabpanel"
+                  aria-labelledby={`journey-tab-${current.id}`}
+                  aria-live="polite"
+                  className="mp-mkt-journey-detail"
+                >
+                  <p className="mp-mkt-mono mp-mkt-journey-detail-kicker">
+                    Example · Ref #KF-4821 · Step {current.num}/05 · {current.timestamp}
+                  </p>
+                  <p className="mp-mkt-journey-detail-line">{current.callerLine}</p>
+                  <p className="mp-mkt-journey-detail-line">{current.agentLine}</p>
                   <div className="mp-mkt-console-split">
                     <div>
-                      <div
-                        className="mp-mkt-mono"
-                        style={{ color: "#93c5fd", marginBottom: "0.35rem" }}
-                      >
-                        What Mpange handles
-                      </div>
-                      <p style={{ margin: 0, fontSize: "0.84rem", color: "#cbd5e1" }}>
-                        {current.agentHandles}
-                      </p>
+                      <p className="mp-mkt-mono">What Mpange handles</p>
+                      <p>{current.agentHandles}</p>
                     </div>
                     <div>
-                      <div
-                        className="mp-mkt-mono"
-                        style={{ color: "#f59e0b", marginBottom: "0.35rem" }}
-                      >
-                        When it goes back to the team
-                      </div>
-                      <p style={{ margin: 0, fontSize: "0.84rem", color: "#cbd5e1" }}>
-                        {current.businessEscalation}
-                      </p>
+                      <p className="mp-mkt-mono">When it goes back to the team</p>
+                      <p>{current.businessEscalation}</p>
                     </div>
                   </div>
-
-                  <div
-                    style={{
-                      borderTop: "1px solid var(--mp-line-light)",
-                      paddingTop: "1rem",
-                    }}
-                  >
-                    <div
-                      className="mp-mkt-mono"
-                      style={{ color: "#94a3b8", marginBottom: "0.5rem" }}
-                    >
-                      Recorded in Mpange Call Center
-                    </div>
-                    <ul
-                      style={{
-                        listStyle: "none",
-                        margin: 0,
-                        padding: 0,
-                        display: "grid",
-                        gap: "0.45rem",
-                      }}
-                    >
-                      {current.recordedOutcome.map((item) => (
-                        <li
-                          key={item}
-                          style={{
-                            display: "flex",
-                            alignItems: "flex-start",
-                            gap: "0.5rem",
-                            fontSize: "0.84rem",
-                            color: "#e2e8f0",
-                          }}
-                        >
-                          <Check
-                            size={14}
-                            aria-hidden="true"
-                            style={{ color: "#60a5fa", marginTop: "3px", flexShrink: 0 }}
-                          />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                  <ul className="mp-mkt-journey-outcomes">
+                    {current.recordedOutcome.map((item) => (
+                      <li key={item}>
+                        <Check size={14} aria-hidden="true" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               </div>
             </div>

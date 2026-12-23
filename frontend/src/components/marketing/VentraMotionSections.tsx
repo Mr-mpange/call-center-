@@ -1,4 +1,6 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { cappedPeakScale, ventraFrameScale, ventraImageShift } from "./scrollMotion";
+import { StageBackdrop, type SceneId } from "./StageBackdrop";
 
 /* ==========================================================================
    1. Ventra-inspired Interleaved Split-Letter Morph
@@ -943,154 +945,17 @@ export type ProductPillar = {
   previewKind: "voice" | "workspace" | "ai" | "analytics";
 };
 
-function ProductBrowserFrame({
-  kind,
-  domain,
-}: {
-  kind: ProductPillar["previewKind"];
-  domain: string;
-}) {
-  return (
-    <div className="mp-mkt-browser-frame">
-      <div className="mp-mkt-browser-chrome">
-        <span className="mp-mkt-browser-dots" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>
-        <span className="mp-mkt-mono mp-mkt-browser-url">{domain}</span>
-        <span className="mp-mkt-mono mp-mkt-browser-status">LIVE WORKSPACE UI</span>
-      </div>
-
-      <div className="mp-mkt-browser-body">
-        {kind === "voice" && (
-          <div className="mp-mkt-ui-grid">
-            <div className="mp-mkt-ui-card">
-              <span className="mp-mkt-mono mp-mkt-ui-kicker">INBOUND ROUTING · IVR</span>
-              <strong>+255 Business Line · Greeting Active</strong>
-              <div className="mp-mkt-ui-pills">
-                <span>Press 1 · Support</span>
-                <span>Press 2 · Orders</span>
-                <span>Press 0 · Operator</span>
-              </div>
-              <div className="mp-mkt-ui-routing">
-                <span className="mp-mkt-ui-dot" />
-                <span>Sequential / Simultaneous Ring → Human Agents</span>
-              </div>
-            </div>
-            <div className="mp-mkt-ui-card">
-              <span className="mp-mkt-mono mp-mkt-ui-kicker">CALL CONTROLS</span>
-              <ul className="mp-mkt-ui-list">
-                <li>Active call monitoring &amp; historical records</li>
-                <li>Voicemail capture &amp; scheduled callbacks</li>
-                <li>Outbound dialing from operator browser</li>
-              </ul>
-            </div>
-          </div>
-        )}
-
-        {kind === "workspace" && (
-          <div className="mp-mkt-ui-grid">
-            <div className="mp-mkt-ui-card">
-              <span className="mp-mkt-mono mp-mkt-ui-kicker">
-                CUSTOMER RECORD · UNIFIED HISTORY
-              </span>
-              <strong>Contact Timeline &amp; Escalation</strong>
-              <div className="mp-mkt-ui-timeline">
-                <div>
-                  <span>CALL</span> Incoming support call linked to contact
-                </div>
-                <div>
-                  <span>TICKET</span> Follow-up assigned to Tier-2 queue
-                </div>
-                <div>
-                  <span>NOTE</span> Outcome logged for next operator
-                </div>
-              </div>
-            </div>
-            <div className="mp-mkt-ui-card">
-              <span className="mp-mkt-mono mp-mkt-ui-kicker">TEAM &amp; QUEUE DESK</span>
-              <ul className="mp-mkt-ui-list">
-                <li>Centralized contacts &amp; conversation history</li>
-                <li>Queue, campaign &amp; team management</li>
-                <li>Customer feedback &amp; follow-up activities</li>
-              </ul>
-            </div>
-          </div>
-        )}
-
-        {kind === "ai" && (
-          <div className="mp-mkt-ui-grid">
-            <div className="mp-mkt-ui-card">
-              <span
-                className="mp-mkt-mono mp-mkt-ui-kicker"
-                style={{ color: "var(--mp-blue-bright)" }}
-              >
-                EMERGING CAPABILITY · NILEAGI INTEGRATION
-              </span>
-              <strong>Kiswahili STT / TTS &amp; Call Wrap-Up</strong>
-              <div className="mp-mkt-ui-timeline">
-                <div>
-                  <span>STT/TTS</span> Kiswahili speech recognition &amp; synthesis
-                </div>
-                <div>
-                  <span>SUMMARY</span> Automated post-call summary draft
-                </div>
-                <div>
-                  <span>TASKS</span> Human-reviewed follow-up items
-                </div>
-              </div>
-            </div>
-            <div className="mp-mkt-ui-card mp-mkt-ui-card--notice">
-              <span className="mp-mkt-mono mp-mkt-ui-kicker">VERIFICATION STATUS</span>
-              <p>
-                Documented API-level backend tests are in place for NileAGI. Live AI telephone
-                routing is still under verification and not advertised as fully operational.
-              </p>
-            </div>
-          </div>
-        )}
-
-        {kind === "analytics" && (
-          <div className="mp-mkt-ui-grid">
-            <div className="mp-mkt-ui-card">
-              <span className="mp-mkt-mono mp-mkt-ui-kicker">
-                OPERATIONS OVERVIEW · VERIFIED RECORDS
-              </span>
-              <strong>Manager Visibility Without Guesswork</strong>
-              <div className="mp-mkt-ui-bars" aria-hidden="true">
-                <span style={{ height: "54%" }} />
-                <span style={{ height: "78%" }} />
-                <span style={{ height: "64%" }} />
-                <span style={{ height: "90%" }} />
-                <span style={{ height: "72%" }} />
-                <span style={{ height: "84%" }} />
-              </div>
-              <span
-                className="mp-mkt-mono"
-                style={{ color: "var(--mp-text-light-muted)", fontSize: "10px" }}
-              >
-                LIVE WORKSPACE RECORDS ONLY · NO INVENTED BENCHMARKS
-              </span>
-            </div>
-            <div className="mp-mkt-ui-card">
-              <span className="mp-mkt-mono mp-mkt-ui-kicker">TRACKED VIEWS</span>
-              <ul className="mp-mkt-ui-list">
-                <li>Call activity &amp; active queue visibility</li>
-                <li>Customer interaction history by contact</li>
-                <li>Agent workload &amp; ticket follow-up status</li>
-              </ul>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
+const PRODUCT_SCENES: Record<ProductPillar["previewKind"], SceneId> = {
+  voice: "product-01-voice",
+  workspace: "product-02-workspace",
+  ai: "product-03-ai",
+  analytics: "product-04-analytics",
+};
 
 export function MonumentalProductShowcase({ pillars }: { pillars: readonly ProductPillar[] }) {
   const [activeIdx, setActiveIdx] = useState(0);
   const itemRefs = useRef<(HTMLElement | null)[]>([]);
+  const stageRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [revealed, setRevealed] = useState<Record<number, boolean>>({ 0: true });
 
   useEffect(() => {
@@ -1120,6 +985,38 @@ export function MonumentalProductShowcase({ pillars }: { pillars: readonly Produ
     });
 
     return () => io.disconnect();
+  }, [pillars]);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      stageRefs.current.forEach((stage) => {
+        if (!stage) return;
+        const rect = stage.getBoundingClientRect();
+        const travel = Math.max(1, window.innerHeight + rect.height);
+        const progress = Math.min(1, Math.max(0, (window.innerHeight - rect.top) / travel));
+        const peak = cappedPeakScale(stage.offsetWidth, window.innerWidth - 16);
+        const scale = ventraFrameScale(progress, peak);
+        stage.style.transform = `scale(${scale.toFixed(4)})`;
+        const media = stage.querySelector<HTMLElement>(".mp-mkt-scene-media");
+        if (media) {
+          media.style.transform = `translate3d(0, ${ventraImageShift(progress).toFixed(2)}%, 0) scale(1.07)`;
+        }
+      });
+    };
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, [pillars]);
 
   return (
@@ -1164,8 +1061,22 @@ export function MonumentalProductShowcase({ pillars }: { pillars: readonly Produ
               </div>
             </div>
 
-            <div className="mp-mkt-showcase-stage">
-              <ProductBrowserFrame kind={pillar.previewKind} domain={pillar.previewDomain} />
+            <div
+              className="mp-mkt-showcase-stage"
+              ref={(el) => {
+                stageRefs.current[idx] = el;
+              }}
+            >
+              <StageBackdrop
+                scene={PRODUCT_SCENES[pillar.previewKind]}
+                eager={idx === 0}
+                overlay={
+                  <>
+                    <p className="mp-mkt-scene-kicker">{pillar.tag}</p>
+                    <p className="mp-mkt-scene-quote">{pillar.title}</p>
+                  </>
+                }
+              />
             </div>
           </article>
         );
