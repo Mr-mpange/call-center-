@@ -1,0 +1,1603 @@
+/* ==========================================================================
+   Mpange Call Center — Marketing Website (Ventra Editorial Design System)
+   Strictly scoped under .mp-mkt-root so operator dashboard, auth, APIs,
+   and telephony styles remain completely unaffected.
+   ========================================================================== */
+
+.mp-mkt-root {
+  --mp-ink: #070d19;
+  --mp-ink-deep: #040812;
+  --mp-ink-elevated: #0d1526;
+  --mp-paper: #f2efe8;
+  --mp-paper-bright: #faf8f3;
+  --mp-blue: #2563eb;
+  --mp-blue-bright: #3b82f6;
+  --mp-text-dark: #0a1120;
+  --mp-text-dark-muted: rgba(10, 17, 32, 0.62);
+  --mp-text-light: #f2efe8;
+  --mp-text-light-muted: rgba(242, 239, 232, 0.64);
+  --mp-line-dark: rgba(10, 17, 32, 0.14);
+  --mp-line-light: rgba(242, 239, 232, 0.13);
+
+  --mp-font-display: "Archivo", "Inter", system-ui, sans-serif;
+  --mp-font-serif: "Fraunces", Georgia, serif;
+  --mp-font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace;
+  --mp-font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --mp-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  min-height: 100vh;
+  background-color: var(--mp-ink);
+  color: var(--mp-text-light);
+  font-family: var(--mp-font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  position: relative;
+}
+
+.mp-mkt-root *,
+.mp-mkt-root *::before,
+.mp-mkt-root *::after {
+  box-sizing: border-box;
+}
+
+.mp-mkt-root ::selection {
+  background-color: var(--mp-blue);
+  color: #ffffff;
+}
+
+.mp-mkt-root a:focus-visible,
+.mp-mkt-root button:focus-visible {
+  outline: 2px solid var(--mp-blue-bright);
+  outline-offset: 3px;
+}
+
+.mp-mkt-root section[id] {
+  scroll-margin-top: 84px;
+}
+
+.mp-mkt-container {
+  width: 100%;
+  max-width: 1360px;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 3.8vw, 3.25rem);
+}
+
+.mp-mkt-mono {
+  font-family: var(--mp-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.mp-mkt-serif-italic {
+  font-family: var(--mp-font-serif);
+  font-style: italic;
+  font-weight: 400;
+}
+
+/* Sharp Ventra-style rectangular buttons (0-2px radius, JetBrains Mono 11px uppercase) */
+.mp-mkt-btn-accent {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  min-height: 48px;
+  padding: 0 1.4rem;
+  border-radius: 2px;
+  background-color: var(--mp-blue);
+  color: #ffffff;
+  font-family: var(--mp-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: 1px solid var(--mp-blue);
+  cursor: pointer;
+  transition: background-color 180ms var(--mp-ease), transform 140ms var(--mp-ease);
+}
+
+.mp-mkt-btn-accent:hover {
+  background-color: var(--mp-blue-bright);
+}
+
+.mp-mkt-btn-accent:active {
+  transform: scale(0.985);
+}
+
+.mp-mkt-btn-outline-light {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  min-height: 48px;
+  padding: 0 1.35rem;
+  border-radius: 2px;
+  background-color: transparent;
+  color: var(--mp-text-light);
+  font-family: var(--mp-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: 1px solid rgba(242, 239, 232, 0.28);
+  cursor: pointer;
+  transition: border-color 180ms var(--mp-ease), background-color 180ms var(--mp-ease);
+}
+
+.mp-mkt-btn-outline-light:hover {
+  border-color: var(--mp-text-light);
+  background-color: rgba(242, 239, 232, 0.06);
+}
+
+/* ==========================================================================
+   Navigation — Exact Ventra 65px Architectural Top Bar
+   ========================================================================== */
+.mp-mkt-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  height: 65px;
+  display: flex;
+  align-items: center;
+  background-color: rgba(242, 239, 232, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--mp-line-dark);
+  color: var(--mp-text-dark);
+  transition: background-color 240ms var(--mp-ease), border-color 240ms var(--mp-ease), color 240ms var(--mp-ease);
+}
+
+.mp-mkt-nav.is-dark {
+  background-color: rgba(7, 13, 25, 0.9);
+  border-bottom-color: var(--mp-line-light);
+  color: var(--mp-text-light);
+}
+
+.mp-mkt-nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.mp-mkt-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  text-decoration: none;
+  color: inherit;
+  flex-shrink: 0;
+}
+
+.mp-mkt-brand-wordmark {
+  font-family: var(--mp-font-display);
+  font-size: 0.98rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.mp-mkt-nav-links {
+  display: none;
+  align-items: center;
+  gap: 2.15rem;
+}
+
+.mp-mkt-nav-link {
+  font-family: var(--mp-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mp-text-dark-muted);
+  text-decoration: none;
+  transition: color 160ms var(--mp-ease);
+}
+
+.mp-mkt-nav-link:hover {
+  color: var(--mp-text-dark);
+}
+
+.mp-mkt-nav.is-dark .mp-mkt-nav-link {
+  color: var(--mp-text-light-muted);
+}
+
+.mp-mkt-nav.is-dark .mp-mkt-nav-link:hover {
+  color: var(--mp-text-light);
+}
+
+.mp-mkt-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.mp-mkt-nav-cta {
+  font-family: var(--mp-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: inherit;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  white-space: nowrap;
+}
+
+.mp-mkt-nav-cta:hover {
+  color: var(--mp-blue);
+}
+
+.mp-mkt-nav-demo-desktop {
+  display: none;
+}
+
+.mp-mkt-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  opacity: 0.9;
+  cursor: pointer;
+  transition: opacity 150ms var(--mp-ease);
+}
+
+.mp-mkt-menu-btn:hover {
+  opacity: 1;
+}
+
+@media (min-width: 1024px) {
+  .mp-mkt-nav-links {
+    display: flex;
+  }
+  .mp-mkt-nav-demo-desktop {
+    display: inline-flex;
+  }
+  .mp-mkt-menu-btn {
+    display: none;
+  }
+}
+
+/* Mobile Drawer */
+.mp-mkt-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(4, 8, 18, 0.78);
+  backdrop-filter: blur(6px);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.mp-mkt-drawer {
+  width: min(100%, 360px);
+  height: 100%;
+  background: var(--mp-ink);
+  color: var(--mp-text-light);
+  border-left: 1px solid var(--mp-line-light);
+  padding: 1.25rem 1.5rem 2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow-y: auto;
+}
+
+.mp-mkt-drawer-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 54px;
+  font-family: var(--mp-font-display);
+  font-size: 1.45rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: var(--mp-text-light);
+  text-decoration: none;
+  border-bottom: 1px solid var(--mp-line-light);
+}
+
+/* ==========================================================================
+   1. HERO — Full-Viewport Centered Layered Opening (Ventra Benchmark)
+   ========================================================================== */
+.mp-mkt-hero {
+  position: relative;
+  min-height: 100svh;
+  padding-top: 65px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(
+    180deg,
+    var(--mp-paper) 0%,
+    #cfd4df 19%,
+    #1d2b48 47%,
+    var(--mp-ink) 70%,
+    var(--mp-ink) 100%
+  );
+  color: var(--mp-text-light);
+  overflow: hidden;
+}
+
+/* Layer 1: Monumental edge-to-edge ghost watermark behind central portrait */
+.mp-mkt-hero-watermark {
+  position: absolute;
+  top: 78px;
+  left: 50%;
+  width: 100%;
+  text-align: center;
+  font-family: var(--mp-font-display);
+  font-size: clamp(6rem, 23.5vw, 22.5rem);
+  font-weight: 900;
+  letter-spacing: -0.055em;
+  line-height: 0.84;
+  color: rgba(10, 17, 32, 0.095);
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  z-index: 1;
+  will-change: transform;
+}
+
+/* Analog film-grain overlay */
+.mp-mkt-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.045;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+.mp-mkt-grain > :not(.mp-mkt-hero-watermark) {
+  position: relative;
+  z-index: 2;
+}
+
+.mp-mkt-hero-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-top: clamp(1rem, 2.6vw, 2rem);
+  padding-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  gap: clamp(1.1rem, 2.2vw, 1.75rem);
+}
+
+/* Layer 2: Central layered portrait stage + Layer 3: Electric-blue signal moving into portrait */
+.mp-mkt-hero-centerpiece {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(230px, 34vh, 450px);
+}
+
+/* Electric-blue signal beam entering from the left edge toward the central agent portrait */
+.mp-mkt-hero-signal-rail {
+  position: absolute;
+  left: 0;
+  right: 50%;
+  top: 50%;
+  height: 2px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  z-index: 2;
+  display: none;
+}
+
+.mp-mkt-hero-signal-rail-line {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(59, 130, 246, 0.1), rgba(59, 130, 246, 0.55));
+  position: relative;
+}
+
+.mp-mkt-hero-signal-pulse {
+  position: absolute;
+  top: -1.5px;
+  left: 0;
+  width: 130px;
+  height: 4px;
+  background: linear-gradient(90deg, transparent, var(--mp-blue-bright) 68%, #dbeafe 100%);
+  box-shadow: 0 0 18px 2px rgba(59, 130, 246, 0.82);
+  will-change: transform;
+}
+
+.mp-mkt-hero-signal-target {
+  position: absolute;
+  right: 0;
+  top: -4px;
+  width: 9px;
+  height: 9px;
+  background: var(--mp-blue-bright);
+  box-shadow: 0 0 0 5px rgba(59, 130, 246, 0.25);
+}
+
+/* Soft ink-blue radial halo behind the central portrait */
+.mp-mkt-portrait-halo {
+  position: absolute;
+  width: min(72vw, 520px);
+  height: min(72vw, 520px);
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.28) 0%, rgba(13, 22, 41, 0.08) 56%, transparent 72%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.mp-mkt-portrait-frame {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 340px;
+  aspect-ratio: 16 / 10;
+  border: 1px solid rgba(242, 239, 232, 0.22);
+  background: var(--mp-ink-elevated);
+  box-shadow:
+    12px 12px 0 rgba(7, 13, 25, 0.55),
+    0 28px 64px -20px rgba(4, 8, 18, 0.85);
+  will-change: transform;
+}
+
+.mp-mkt-portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  display: block;
+}
+
+/* Tilted pointed-pennant sticker tags (matching Ventra's BRAND & WEB / DFW -> ANYWHERE / EST. 2024) */
+.mp-mkt-pennant-wrap {
+  display: inline-block;
+  filter: drop-shadow(0 6px 12px rgba(7, 13, 25, 0.38));
+}
+
+.mp-mkt-pennant {
+  display: inline-block;
+  font-family: var(--mp-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1;
+  padding: 0.42rem 1.25rem 0.42rem 0.72rem;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%);
+  white-space: nowrap;
+}
+
+.mp-mkt-pennant-paper {
+  background: var(--mp-paper);
+  color: var(--mp-text-dark);
+}
+
+.mp-mkt-pennant-blue {
+  background: var(--mp-blue);
+  color: #ffffff;
+}
+
+.mp-mkt-pennant-topleft {
+  position: absolute;
+  top: -12px;
+  left: -8px;
+  transform: rotate(-2.2deg);
+  z-index: 4;
+}
+
+.mp-mkt-pennant-right {
+  position: absolute;
+  top: 26%;
+  right: -14px;
+  transform: rotate(2.4deg);
+  z-index: 4;
+}
+
+.mp-mkt-pennant-bottom {
+  position: absolute;
+  bottom: -13px;
+  right: 16px;
+  transform: rotate(-1.5deg);
+  z-index: 4;
+}
+
+/* Layer 4: Monumental full-width bottom foreground lockup (Ventra signature) */
+.mp-mkt-hero-bottom {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.15rem;
+  align-items: end;
+}
+
+.mp-mkt-kinetic-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 1.7rem;
+  margin-bottom: 0.35rem;
+  overflow: hidden;
+}
+
+.mp-mkt-kinetic-item {
+  font-family: var(--mp-font-display);
+  font-size: clamp(1rem, 1.65vw, 1.32rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: #93c5fd;
+  display: inline-block;
+  animation: mpKineticFlip 420ms var(--mp-ease) both;
+}
+
+.mp-mkt-kinetic-static {
+  display: none;
+  font-family: var(--mp-font-display);
+  font-size: clamp(0.95rem, 1.45vw, 1.15rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #93c5fd;
+}
+
+@keyframes mpKineticFlip {
+  from {
+    opacity: 0;
+    transform: translateY(10px) rotateX(28deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotateX(0deg);
+  }
+}
+
+.mp-mkt-hero-title {
+  font-family: var(--mp-font-display);
+  font-size: clamp(2.45rem, 6.2vw, 5.15rem);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.036em;
+  color: var(--mp-text-light);
+  text-wrap: balance;
+  margin: 0;
+}
+
+.mp-mkt-hero-italic {
+  font-family: var(--mp-font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.mp-mkt-hero-actions-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  align-items: flex-start;
+}
+
+.mp-mkt-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  width: 100%;
+}
+
+/* Mobile horizontal signal strip */
+.mp-mkt-signal-mobile {
+  position: relative;
+  width: 100%;
+  height: 14px;
+  display: flex;
+  align-items: center;
+}
+
+.mp-mkt-signal-mobile-line {
+  width: 100%;
+  height: 1px;
+  background: rgba(242, 239, 232, 0.16);
+  position: relative;
+}
+
+/* Coordinated entrance (never traps text at opacity: 0) */
+@keyframes mpVentraRise {
+  from {
+    transform: translateY(14px);
+    opacity: 0.9;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.mp-mkt-ent-1 {
+  animation: mpVentraRise 500ms var(--mp-ease) both;
+}
+.mp-mkt-ent-2 {
+  animation: mpVentraRise 580ms var(--mp-ease) 90ms both;
+}
+.mp-mkt-ent-3 {
+  animation: mpVentraRise 640ms var(--mp-ease) 170ms both;
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .mp-mkt-portrait-frame {
+    max-width: 480px;
+    aspect-ratio: 16 / 10;
+  }
+  .mp-mkt-pennant-topleft {
+    top: 14px;
+    left: -58px;
+  }
+  .mp-mkt-pennant-right {
+    right: -46px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .mp-mkt-hero-signal-rail {
+    display: flex;
+    align-items: center;
+  }
+
+  .mp-mkt-signal-mobile {
+    display: none;
+  }
+
+  .mp-mkt-portrait-frame {
+    max-width: 390px;
+    aspect-ratio: 4 / 4.65;
+  }
+
+  .mp-mkt-pennant-topleft {
+    top: 18px;
+    left: -148px;
+  }
+
+  .mp-mkt-pennant-right {
+    top: 42%;
+    right: -112px;
+  }
+
+  .mp-mkt-pennant-bottom {
+    bottom: -14px;
+    right: -36px;
+  }
+
+  .mp-mkt-hero-bottom {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.55fr);
+    gap: 2.5rem;
+    align-items: end;
+  }
+
+  .mp-mkt-hero-actions-col {
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .mp-mkt-hero-actions {
+    justify-content: flex-end;
+    width: auto;
+  }
+}
+
+/* ==========================================================================
+   1B. QUIETER EDITORIAL BEAT — Ventra Pacing Between Hero & Call Journey
+   ========================================================================== */
+.mp-mkt-quiet-beat {
+  position: relative;
+  background-color: var(--mp-ink);
+  color: var(--mp-text-light);
+  padding-top: clamp(3rem, 6vw, 4.75rem);
+  padding-bottom: clamp(4.5rem, 8.5vw, 7rem);
+  text-align: center;
+  overflow: hidden;
+}
+
+.mp-mkt-beat-thread {
+  width: 1px;
+  height: clamp(64px, 10vw, 110px);
+  margin: 0 auto 2rem;
+  background: linear-gradient(180deg, rgba(59, 130, 246, 0.12), var(--mp-blue-bright));
+  position: relative;
+}
+
+.mp-mkt-beat-thread::after {
+  content: "";
+  position: absolute;
+  bottom: -4px;
+  left: -3.5px;
+  width: 8px;
+  height: 8px;
+  background: var(--mp-blue-bright);
+  box-shadow: 0 0 0 5px rgba(59, 130, 246, 0.24), 0 0 18px rgba(59, 130, 246, 0.75);
+}
+
+.mp-mkt-beat-statement {
+  max-width: 860px;
+  margin: 0 auto;
+  font-family: var(--mp-font-display);
+  font-size: clamp(1.75rem, 3.6vw, 3.15rem);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.mp-mkt-beat-sub {
+  max-width: 52ch;
+  margin: 1.25rem auto 0;
+  font-family: var(--mp-font-serif);
+  font-style: italic;
+  font-size: clamp(1.08rem, 1.6vw, 1.32rem);
+  line-height: 1.45;
+  color: var(--mp-text-light-muted);
+}
+
+.mp-mkt-beat-thread-out {
+  width: 1px;
+  height: clamp(54px, 8vw, 90px);
+  margin: 2.25rem auto 0;
+  background: linear-gradient(180deg, var(--mp-blue-bright), rgba(59, 130, 246, 0.14));
+}
+
+/* ==========================================================================
+   2. INTERACTIVE CALL JOURNEY — Ventra Dark #work Showcase Aesthetic
+   ========================================================================== */
+.mp-mkt-journey-section {
+  background-color: var(--mp-ink);
+  color: var(--mp-text-light);
+  padding-top: clamp(4.5rem, 8vw, 7rem);
+  padding-bottom: clamp(4.5rem, 8vw, 7rem);
+  border-top: 1px solid var(--mp-line-light);
+}
+
+.mp-mkt-journey-header {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--mp-line-light);
+}
+
+.mp-mkt-display-h2 {
+  font-family: var(--mp-font-display);
+  font-size: clamp(2.25rem, 5.2vw, 4.65rem);
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: -0.032em;
+  text-wrap: balance;
+  margin: 0;
+}
+
+.mp-mkt-boxed-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.65rem;
+  border: 1px solid currentColor;
+  font-family: var(--mp-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.mp-mkt-journey-track {
+  position: relative;
+}
+
+.mp-mkt-journey-stage {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+.mp-mkt-journey-steps {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--mp-line-light);
+}
+
+.mp-mkt-journey-step {
+  width: 100%;
+  text-align: left;
+  padding: 1.25rem 1rem;
+  background: transparent;
+  color: var(--mp-text-light-muted);
+  border: 0;
+  border-bottom: 1px solid var(--mp-line-light);
+  border-left: 2px solid transparent;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: 3.4rem 1fr;
+  gap: 0.85rem;
+  align-items: baseline;
+  transition: background-color 180ms var(--mp-ease), border-color 180ms var(--mp-ease), color 180ms var(--mp-ease);
+}
+
+.mp-mkt-journey-step:hover {
+  background: rgba(242, 239, 232, 0.035);
+  color: var(--mp-text-light);
+}
+
+.mp-mkt-journey-step[aria-selected="true"] {
+  background: rgba(37, 99, 235, 0.1);
+  border-left-color: var(--mp-blue-bright);
+  color: var(--mp-text-light);
+}
+
+.mp-mkt-step-big-num {
+  font-family: var(--mp-font-display);
+  font-size: 2rem;
+  font-weight: 900;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: rgba(242, 239, 232, 0.25);
+}
+
+.mp-mkt-journey-step[aria-selected="true"] .mp-mkt-step-big-num {
+  color: var(--mp-text-light);
+}
+
+.mp-mkt-step-label {
+  font-family: var(--mp-font-display);
+  font-size: 1.22rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+/* Ventra-style sharp browser/console showcase frame (0px radius, 3 minimal dots + centered mono bar) */
+.mp-mkt-console-frame {
+  border: 1px solid var(--mp-line-light);
+  background: var(--mp-ink-elevated);
+}
+
+.mp-mkt-console-chrome {
+  padding: 0.75rem 1.15rem;
+  border-bottom: 1px solid var(--mp-line-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: rgba(4, 8, 18, 0.75);
+}
+
+.mp-mkt-console-dots {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.mp-mkt-console-dots span {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(242, 239, 232, 0.22);
+}
+
+.mp-mkt-console-progress {
+  height: 2px;
+  width: 100%;
+  background: rgba(242, 239, 232, 0.08);
+}
+
+.mp-mkt-console-progress-fill {
+  height: 100%;
+  background: var(--mp-blue-bright);
+  transition: width 260ms var(--mp-ease);
+}
+
+.mp-mkt-console-body {
+  padding: clamp(1.25rem, 2.8vw, 2rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.mp-mkt-console-split {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  border-top: 1px solid var(--mp-line-light);
+  padding-top: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .mp-mkt-journey-header {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: end;
+  }
+  .mp-mkt-console-split {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .mp-mkt-journey-track {
+    min-height: 220vh;
+  }
+  .mp-mkt-journey-sticky {
+    position: sticky;
+    top: 90px;
+  }
+  .mp-mkt-journey-stage {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: 2.75rem;
+  }
+}
+
+/* Smooth Ventra Dark <-> Warm Paper atmospheric fades */
+.mp-mkt-fade-to-paper {
+  height: clamp(4rem, 9vw, 8.5rem);
+  background: linear-gradient(180deg, var(--mp-ink) 0%, var(--mp-paper) 100%);
+}
+
+.mp-mkt-fade-to-ink {
+  height: clamp(4rem, 9vw, 8.5rem);
+  background: linear-gradient(180deg, var(--mp-paper) 0%, var(--mp-ink) 100%);
+}
+
+/* ==========================================================================
+   3. WHO ANSWERS — Ventra #standard Quote + Staggered Asymmetric Grid
+   ========================================================================== */
+.mp-mkt-paper-section {
+  background-color: var(--mp-paper);
+  color: var(--mp-text-dark);
+  padding-block: clamp(4.5rem, 8.5vw, 7.5rem);
+}
+
+.mp-mkt-editorial-quote {
+  max-width: 820px;
+  margin: 0 auto clamp(3.5rem, 7vw, 5.5rem);
+  text-align: center;
+}
+
+.mp-mkt-editorial-quote blockquote {
+  margin: 0;
+  font-family: var(--mp-font-serif);
+  font-style: italic;
+  font-size: clamp(1.65rem, 3.2vw, 2.55rem);
+  line-height: 1.24;
+  letter-spacing: -0.015em;
+  color: var(--mp-text-dark);
+}
+
+.mp-mkt-stagger-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2.5rem;
+}
+
+.mp-mkt-stagger-item {
+  border-top: 1px solid var(--mp-line-dark);
+  padding-top: 1.25rem;
+}
+
+.mp-mkt-stagger-item h3 {
+  font-family: var(--mp-font-display);
+  font-size: clamp(1.45rem, 2.3vw, 1.95rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin: 0.55rem 0 0.75rem;
+}
+
+.mp-mkt-team-frame {
+  border: 1px solid var(--mp-line-dark);
+  background: var(--mp-paper-bright);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+.mp-mkt-team-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+@media (min-width: 900px) {
+  .mp-mkt-stagger-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3rem 5rem;
+    align-items: start;
+  }
+
+  .mp-mkt-stagger-offset {
+    margin-top: 5.5rem;
+  }
+}
+
+/* ==========================================================================
+   4. SERVICES — Exact Ventra 3-Column Vertical-Hairline Ledger
+   ========================================================================== */
+.mp-mkt-services-ledger {
+  display: grid;
+  grid-template-columns: 1fr;
+  border-top: 1px solid var(--mp-line-dark);
+}
+
+.mp-mkt-service-col {
+  padding: clamp(2rem, 4vw, 3rem) 0;
+  border-bottom: 1px solid var(--mp-line-dark);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.mp-mkt-service-big-title {
+  font-family: var(--mp-font-display);
+  font-size: clamp(2rem, 3.3vw, 2.95rem);
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  margin: 0;
+}
+
+.mp-mkt-service-col.is-featured .mp-mkt-service-big-title {
+  color: var(--mp-blue);
+}
+
+.mp-mkt-asterisk-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.mp-mkt-asterisk-list li {
+  display: grid;
+  grid-template-columns: 1rem 1fr;
+  gap: 0.5rem;
+  font-size: 0.925rem;
+  line-height: 1.55;
+  color: var(--mp-text-dark);
+}
+
+.mp-mkt-asterisk-mark {
+  color: var(--mp-blue);
+  font-weight: 700;
+}
+
+@media (min-width: 1024px) {
+  .mp-mkt-services-ledger {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .mp-mkt-service-col {
+    padding: 2.5rem 2.25rem;
+    border-bottom: 1px solid var(--mp-line-dark);
+    border-right: 1px solid var(--mp-line-dark);
+  }
+
+  .mp-mkt-service-col:first-child {
+    padding-left: 0;
+  }
+
+  .mp-mkt-service-col:last-child {
+    padding-right: 0;
+    border-right: 0;
+
+  }
+}
+
+/* ==========================================================================
+   6. SECURITY — 4-Column Staggered Technical Diagrams
+   ========================================================================== */
+.mp-mkt-security-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2.5rem;
+}
+
+.mp-mkt-security-col {
+  border-top: 1px solid var(--mp-line-dark);
+  padding-top: 1.5rem;
+}
+
+.mp-mkt-security-diagram {
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  min-height: 110px;
+}
+
+.mp-mkt-security-num {
+  font-family: var(--mp-font-display);
+  font-size: 2rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--mp-text-dark);
+  margin-bottom: 0.5rem;
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .mp-mkt-security-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .mp-mkt-security-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2rem;
+  }
+
+  .mp-mkt-security-col:nth-child(2) {
+    margin-top: 2.25rem;
+  }
+
+  .mp-mkt-security-col:nth-child(3) {
+    margin-top: 4.5rem;
+  }
+
+  .mp-mkt-security-col:nth-child(4) {
+    margin-top: 6.75rem;
+  }
+}
+
+/* ==========================================================================
+   7. PRICING — Architectural Ledger + Request a Quote
+   ========================================================================== */
+.mp-mkt-pricing-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2.5rem;
+}
+
+.mp-mkt-pricing-box {
+  border: 1px solid var(--mp-line-dark);
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  background: var(--mp-paper-soft);
+}
+
+.mp-mkt-pricing-rows {
+  display: grid;
+}
+
+.mp-mkt-pricing-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1.15rem 0;
+  border-bottom: 1px solid var(--mp-line-dark);
+}
+
+.mp-mkt-pricing-row:first-child {
+  padding-top: 0;
+}
+
+@media (min-width: 1024px) {
+  .mp-mkt-pricing-grid {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: 4rem;
+    align-items: start;
+  }
+}
+
+/* ==========================================================================
+   8. CLOSING / CONTACT — Returning Electric-Blue Signal Convergence
+   ========================================================================== */
+.mp-mkt-closing {
+  position: relative;
+  background: var(--mp-ink);
+  color: var(--mp-text-light);
+  padding-block: clamp(5rem, 9vw, 8.5rem);
+  overflow: hidden;
+}
+
+.mp-mkt-closing-signal {
+  display: flex;
+  align-items: center;
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+
+.mp-mkt-closing-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(37, 99, 235, 0.35) 35%, var(--mp-accent) 100%);
+  transform-origin: left center;
+  transition: transform 240ms var(--mp-ease);
+}
+
+.mp-mkt-closing-node {
+  width: 9px;
+  height: 9px;
+  background: var(--mp-accent);
+  box-shadow: 0 0 18px rgba(37, 99, 235, 0.9);
+  flex-shrink: 0;
+}
+
+.mp-mkt-closing-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2.5rem;
+  align-items: end;
+}
+
+@media (min-width: 960px) {
+  .mp-mkt-closing-grid {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    gap: 4rem;
+  }
+}
+
+/* ==========================================================================
+   9. DEEP INK FOOTER
+   ========================================================================== */
+.mp-mkt-footer {
+  position: relative;
+  background: var(--mp-ink);
+  color: var(--mp-text-light);
+  border-top: 1px solid var(--mp-line-light);
+  padding-block: 2.5rem 2rem;
+  overflow: hidden;
+}
+
+.mp-mkt-footer-watermark {
+  position: absolute;
+  right: -1rem;
+  bottom: -2.2rem;
+  font-family: var(--mp-font-display);
+  font-size: 11rem;
+  font-weight: 900;
+  line-height: 0.85;
+  color: rgba(255, 255, 255, 0.03);
+  pointer-events: none;
+  user-select: none;
+}
+
+.mp-mkt-footer-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid var(--mp-line-light);
+}
+
+.mp-mkt-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.mp-mkt-footer-link {
+  font-family: var(--mp-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mp-text-light-muted);
+  text-decoration: none;
+  transition: color 180ms ease;
+}
+
+.mp-mkt-footer-link:hover {
+  color: var(--mp-text-light);
+}
+
+.mp-mkt-footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1.25rem;
+  color: var(--mp-text-light-muted);
+}
+
+/* ==========================================================================
+   10. REDUCED MOTION ACCESSIBILITY
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .mp-mkt-root *,
+  .mp-mkt-root *::before,
+  .mp-mkt-root *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .mp-mkt-kinetic-item {
+    display: none;
+  }
+
+  .mp-mkt-kinetic-static {
+    display: inline-block;
+  }
+
+  .mp-mkt-hero-watermark,
+  .mp-mkt-portrait-frame,
+  .mp-mkt-hero-signal-pulse,
+  .mp-mkt-closing-line {
+    transform: none !important;
+  }
+
+  .mp-mkt-hero-watermark {
+    transform: translateX(-50%) !important;
+  }
+}
+
+/* ==========================================================================
+   V5 BRIEF ALIGNMENT — 5-Step Journey Fit, 2x2 Products, Roles & 3x2 Solutions
+   ========================================================================== */
+.mp-mkt-root .mp-mkt-journey-step {
+  padding: 0.9rem 1rem;
+}
+
+.mp-mkt-root .mp-mkt-step-big-num {
+  font-size: 1.55rem;
+}
+
+@media (min-width: 1024px) {
+  .mp-mkt-root .mp-mkt-journey-track {
+    min-height: 295vh;
+  }
+}
+
+/* 4 Core Product Solutions (2x2 Architectural Hairline Grid) */
+.mp-mkt-products-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  border-top: 1px solid var(--mp-line-dark);
+  border-bottom: 1px solid var(--mp-line-dark);
+}
+
+.mp-mkt-product-cell {
+  padding: 2.25rem 0;
+  border-bottom: 1px solid var(--mp-line-dark);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.mp-mkt-product-cell:last-child {
+  border-bottom: none;
+}
+
+.mp-mkt-emerging-badge {
+  display: inline-block;
+  font-family: var(--mp-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.24rem 0.55rem;
+  border: 1px solid rgba(37, 99, 235, 0.45);
+  color: var(--mp-accent);
+  background: rgba(37, 99, 235, 0.06);
+  white-space: nowrap;
+}
+
+.mp-mkt-honest-note {
+  margin-top: 1rem;
+  padding: 0.75rem 0.95rem;
+  border-left: 2px solid var(--mp-accent);
+  background: rgba(11, 21, 41, 0.04);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--mp-text-dark-muted);
+}
+
+@media (min-width: 1024px) {
+  .mp-mkt-products-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mp-mkt-product-cell {
+    padding: 2.75rem 2.25rem;
+    border-bottom: 1px solid var(--mp-line-dark);
+    border-right: 1px solid var(--mp-line-dark);
+  }
+
+  .mp-mkt-product-cell:nth-child(2n) {
+    border-right: none;
+    padding-right: 0;
+  }
+
+  .mp-mkt-product-cell:nth-child(2n + 1) {
+    padding-left: 0;
+  }
+
+  .mp-mkt-product-cell:nth-last-child(-n + 2) {
+    border-bottom: none;
+  }
+}
+
+/* Workspace Roles (3-column hairline strip paired with team photography) */
+.mp-mkt-roles-block {
+  margin-top: clamp(3.5rem, 6vw, 5.5rem);
+  padding-top: clamp(2.5rem, 4.5vw, 3.75rem);
+  border-top: 1px solid var(--mp-line-dark);
+}
+
+.mp-mkt-roles-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  border-top: 1px solid var(--mp-line-dark);
+  border-bottom: 1px solid var(--mp-line-dark);
+  margin-top: 2rem;
+}
+
+.mp-mkt-role-col {
+  padding: 1.75rem 0;
+  border-bottom: 1px solid var(--mp-line-dark);
+}
+
+.mp-mkt-role-col:last-child {
+  border-bottom: none;
+}
+
+@media (min-width: 900px) {
+  .mp-mkt-roles-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .mp-mkt-role-col {
+    padding: 2rem 1.75rem;
+    border-bottom: none;
+    border-right: 1px solid var(--mp-line-dark);
+  }
+
+  .mp-mkt-role-col:first-child {
+    padding-left: 0;
+  }
+
+  .mp-mkt-role-col:last-child {
+    border-right: none;
+    padding-right: 0;
+  }
+}
+
+/* Target Industries (3x2 Sharp Architectural Hairline Grid — Example Scenarios) */
+.mp-mkt-industries-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  border-top: 1px solid var(--mp-line-dark);
+  border-bottom: 1px solid var(--mp-line-dark);
+}
+
+.mp-mkt-industry-cell {
+  padding: 1.9rem 0;
+  border-bottom: 1px solid var(--mp-line-dark);
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.mp-mkt-industry-cell:last-child {
+  border-bottom: none;
+}
+
+.mp-mkt-industry-title {
+  font-family: var(--mp-font-display);
+  font-size: clamp(1.3rem, 2vw, 1.65rem);
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  margin: 0;
+  color: var(--mp-text-dark);
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .mp-mkt-industries-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mp-mkt-industry-cell {
+    padding: 2rem 1.5rem;
+    border-right: 1px solid var(--mp-line-dark);
+    border-bottom: 1px solid var(--mp-line-dark);
+  }
+
+  .mp-mkt-industry-cell:nth-child(2n) {
+    border-right: none;
+    padding-right: 0;
+  }
+
+  .mp-mkt-industry-cell:nth-child(2n + 1) {
+    padding-left: 0;
+  }
+
+  .mp-mkt-industry-cell:nth-last-child(-n + 2) {
+    border-bottom: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .mp-mkt-industries-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .mp-mkt-industry-cell {
+    padding: 2.35rem 2rem;
+    border-right: 1px solid var(--mp-line-dark);
+    border-bottom: 1px solid var(--mp-line-dark);
+  }
+
+  .mp-mkt-industry-cell:nth-child(3n) {
+    border-right: none;
+    padding-right: 0;
+  }
+
+  .mp-mkt-industry-cell:nth-child(3n + 1) {
+    padding-left: 0;
+  }
+
+  .mp-mkt-industry-cell:nth-last-child(-n + 3) {
+    border-bottom: none;
+  }
+}
+
+
+/* V5 Header & Token Polish */
+.mp-mkt-root {
+  --mp-accent: var(--mp-blue);
+  --mp-paper-soft: var(--mp-paper-bright);
+}
+
+.mp-mkt-skip {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.mp-mkt-skip:focus {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 120;
+  width: auto;
+  height: auto;
+  margin: 0;
+  clip: auto;
+  padding: 0.55rem 0.9rem;
+  background: var(--mp-blue);
+  color: #ffffff;
+  font-family: var(--mp-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+@media (max-width: 1023px) {
+  .mp-mkt-nav .mp-mkt-nav-cta {
+    display: none;
+  }
+}
