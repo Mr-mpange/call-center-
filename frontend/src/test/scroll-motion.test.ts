@@ -37,6 +37,21 @@ describe("Ventra-matched scroll motion", () => {
     const backdrop = readFileSync(resolve("src/components/marketing/StageBackdrop.tsx"), "utf8");
     expect(backdrop).toContain("image/avif");
     expect(backdrop).toContain('loading={eager ? "eager" : "lazy"}');
-    expect(backdrop).toContain('aria-hidden="true"');
+    expect(backdrop).toContain("mp-mkt-scene-overlay");
+    expect(backdrop).toContain("SCENE_ALT");
+    const journeySource = readFileSync(
+      resolve("src/components/marketing/CallJourneySection.tsx"),
+      "utf8",
+    );
+    expect(journeySource).toContain("mp-mkt-journey-detail");
+    expect(journeySource).toContain("overlayQuote");
+    expect(journeySource).not.toContain("mp-mkt-console-frame");
+    const products = readFileSync(
+      resolve("src/components/marketing/VentraMotionSections.tsx"),
+      "utf8",
+    );
+    expect(products).toContain("StageBackdrop");
+    expect(products).not.toContain("ProductBrowserFrame");
+    expect(products).not.toContain("mp-mkt-browser-frame");
   });
 });
