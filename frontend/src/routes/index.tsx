@@ -25,11 +25,44 @@ import type { CallRecord, Contact, Voicemail } from "@/lib/domain-types";
 import { fmtDuration, fmtTime } from "@/lib/format";
 import { pageHead } from "@/lib/seo";
 import { useApiCollection, useApiResource } from "@/lib/api";
+import { MarketingHome } from "@/components/marketing/MarketingHome";
 
 export const Route = createFileRoute("/")({
-  head: () => pageHead("Overview", "Operational overview of calls, queues and agents."),
-  component: Overview,
+  head: () =>
+    pageHead(
+      "Mpange Call Center — Every customer conversation, one place.",
+      "Inbound calls, outbound follow-up, and customer messaging in one workspace — answered in your business's name.",
+    ),
+  component: HomeEntry,
 });
+
+function HomeEntry() {
+  const [authenticated, setAuthenticated] = useState(false);
+
+  useEffect(() => {
+    const syncAuth = () => {
+      try {
+        setAuthenticated(Boolean(window.localStorage.getItem("mpange.auth.token")));
+      } catch {
+        setAuthenticated(false);
+      }
+    };
+    syncAuth();
+    window.addEventListener("mpange:auth-ready", syncAuth);
+    window.addEventListener("mpange:auth-logout", syncAuth);
+    window.addEventListener("storage", syncAuth);
+    return () => {
+      window.removeEventListener("mpange:auth-ready", syncAuth);
+      window.removeEventListener("mpange:auth-logout", syncAuth);
+      window.removeEventListener("storage", syncAuth);
+    };
+  }, []);
+
+  if (!authenticated) {
+    return <MarketingHome />;
+  }
+  return <Overview />;
+}
 
 const tooltipStyle = {
   background: "var(--card)",
