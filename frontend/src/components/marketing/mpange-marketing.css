@@ -54,25 +54,27 @@
 }
 
 .mp-mkt-root section[id] {
-  scroll-margin-top: 84px;
+  scroll-margin-top: 80px;
 }
 
 /* Oversized section watermarks, matched to Ventra #work and fitted to the section. */
 .mp-mkt-root .mp-mkt-watermark-host {
   position: relative;
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
   container-type: inline-size;
 }
 
 .mp-mkt-section-watermark {
   position: absolute;
-  top: 1rem;
+  /* Sit fully below the 65px fixed header when the section is the nav landing target. */
+  top: 5.25rem;
   left: clamp(1.25rem, 3.8vw, 3.25rem);
   right: clamp(1.25rem, 3.8vw, 3.25rem);
-  z-index: 0;
+  z-index: 1;
   margin: 0;
   max-width: 100%;
-  overflow: hidden;
+  overflow: visible;
   pointer-events: none;
   user-select: none;
   white-space: nowrap;
@@ -80,22 +82,22 @@
   font-weight: 900;
   font-stretch: 125%;
   letter-spacing: -0.03em;
-  line-height: 0.9;
+  line-height: 1;
   /* Fit the full nav label inside the padded section at every viewport. */
-  font-size: min(24vw, calc((100cqi - 2 * clamp(1.25rem, 3.8vw, 3.25rem)) / (var(--wm-chars, 8) * 0.78)));
+  font-size: min(22vw, calc((100cqi - 2 * clamp(1.25rem, 3.8vw, 3.25rem)) / (var(--wm-chars, 8) * 0.82)));
 }
 
 .mp-mkt-section-watermark.is-dark {
-  color: rgba(242, 239, 232, 0.045);
+  color: rgba(242, 239, 232, 0.09);
 }
 
 .mp-mkt-section-watermark.is-light {
-  color: rgba(10, 17, 32, 0.055);
+  color: rgba(10, 17, 32, 0.08);
 }
 
 .mp-mkt-watermark-host > :not(.mp-mkt-section-watermark) {
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 
 .mp-mkt-container {
@@ -416,6 +418,10 @@
 .mp-mkt-grain > :not(.mp-mkt-hero-watermark):not(.mp-mkt-section-watermark) {
   position: relative;
   z-index: 2;
+}
+
+.mp-mkt-grain > .mp-mkt-section-watermark {
+  z-index: 1;
 }
 
 .mp-mkt-hero-stage {
@@ -822,7 +828,8 @@
   padding-top: clamp(4.5rem, 8vw, 7rem);
   padding-bottom: clamp(4.5rem, 8vw, 7rem);
   border-top: 1px solid var(--mp-line-light);
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
 }
 
 .mp-mkt-journey-header {
@@ -1022,7 +1029,8 @@
   background-color: var(--mp-paper);
   color: var(--mp-text-dark);
   padding-block: clamp(4.5rem, 8.5vw, 7.5rem);
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
 }
 
 .mp-mkt-editorial-quote {
@@ -2159,7 +2167,8 @@
   color: var(--mp-text-light);
   padding-block: clamp(4.5rem, 8vw, 7.5rem);
   border-top: 1px solid var(--mp-line-light);
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
 }
 
 .mp-mkt-root .mp-mkt-showcase-intro {
@@ -3075,8 +3084,9 @@
   background: #0b1120;
   color: var(--mp-text-light);
   padding: 5rem 1.5rem;
-  overflow: hidden;
-  scroll-margin-top: 84px;
+  overflow-x: clip;
+  overflow-y: visible;
+  scroll-margin-top: 80px;
 }
 
 @media (min-width: 768px) {
