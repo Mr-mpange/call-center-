@@ -290,15 +290,11 @@ function HeroLockup() {
     return () => window.removeEventListener("resize", fit);
   }, []);
   return (
-    <h2
-      ref={ref}
-      className="mp-mkt-hero-lockup mp-mkt-ent-3"
-      aria-label="Designed to be remembered"
-    >
+    <h2 ref={ref} className="mp-mkt-hero-lockup mp-mkt-ent-3" aria-label="Built to be answered">
       <span className="mp-mkt-hero-lockup-inner">
-        <span className="mp-mkt-hero-lockup-lead">DESIGNED TO</span>{" "}
+        <span className="mp-mkt-hero-lockup-lead">BUILT TO</span>{" "}
         <span className="mp-mkt-hero-lockup-be">BE</span>{" "}
-        <span className="mp-mkt-hero-lockup-italic">REMEMBERED</span>
+        <span className="mp-mkt-hero-lockup-italic">ANSWERED</span>
       </span>
     </h2>
   );
