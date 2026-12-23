@@ -248,13 +248,24 @@ export function CallJourneySection() {
 
         <div ref={trackRef} className="mp-mkt-journey-track">
           <div className="mp-mkt-journey-sticky">
-            <div className="mp-mkt-journey-stage">
-              {/* Left: 5 Architectural Steps */}
+            <div className="mp-mkt-journey-stage mp-mkt-work-stage">
+              {/* Ventra #work-style showcase head: extruded numeral + Archivo title + mono eyebrow */}
+              <div className="mp-mkt-work-head" key={current.id}>
+                <span className="mp-mkt-work-num" aria-hidden="true">
+                  {current.num}
+                </span>
+                <div className="mp-mkt-work-copy">
+                  <h3 className="mp-mkt-work-title">{current.label}</h3>
+                  <p className="mp-mkt-work-eyebrow">{current.statusTag}</p>
+                  <p className="mp-mkt-work-summary">{current.shortSummary}</p>
+                </div>
+              </div>
+
+              {/* Step selector: all 5 steps, keyboard accessible tabs */}
               <div
-                className="mp-mkt-journey-steps"
+                className="mp-mkt-journey-steps mp-mkt-work-tabs"
                 role="tablist"
                 aria-label="Interactive call journey steps"
-                aria-orientation="vertical"
               >
                 {JOURNEY_STEPS.map((step, index) => {
                   const isActive = index === activeIndex;
@@ -266,28 +277,16 @@ export function CallJourneySection() {
                       }}
                       type="button"
                       role="tab"
-                      id={`journey-tab-${step.id}`}
+                      id={"journey-tab-" + step.id}
                       aria-selected={isActive}
                       aria-controls="journey-panel"
                       tabIndex={isActive ? 0 : -1}
                       onClick={() => selectStep(index)}
                       onKeyDown={(event) => handleTabKeyDown(event, index)}
-                      className="mp-mkt-journey-step"
+                      className="mp-mkt-journey-step mp-mkt-work-tab"
                     >
                       <span className="mp-mkt-step-big-num">{step.num}</span>
-                      <span>
-                        <span className="mp-mkt-step-label">{step.label}</span>
-                        <span
-                          style={{
-                            display: "block",
-                            fontSize: "0.82rem",
-                            lineHeight: 1.45,
-                            color: isActive ? "#cbd5e1" : "#64748b",
-                          }}
-                        >
-                          {step.shortSummary}
-                        </span>
-                      </span>
+                      <span className="mp-mkt-step-label">{step.label}</span>
                     </button>
                   );
                 })}

@@ -2,13 +2,33 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { CallJourneySection } from "./CallJourneySection";
 import { MpangeBrandMark } from "./MpangeBrandMark";
+import {
+  EditorialVerdictsStage,
+  KineticInterstitial,
+  MonumentalProductShowcase,
+  SplitLetterMorph,
+  type ProductPillar,
+} from "./VentraMotionSections";
+import {
+  DEFAULT_QUOTE_SCOPE,
+  InteractiveContactSection,
+  InteractivePricingSection,
+  type QuoteScope,
+} from "./InteractivePricingContact";
 import "./mpange-marketing.css";
 
-const KINETIC_SERVICES = [
+const HERO_MORPH_PHRASES = [
+  "Voice Routing",
+  "Support Workspace",
+  "Team Operations",
+  "IVR Automation",
+] as const;
+
+const INTERSTITIAL_MORPH_PHRASES = [
   "Voice & Call Management",
-  "Customer Support Workspace",
-  "AI-Powered Support",
-  "Reporting & Analytics",
+  "Customer Support Desk",
+  "Kiswahili AI (Emerging)",
+  "Verified Call Analytics",
 ] as const;
 
 const NAV_ITEMS = [
@@ -20,17 +40,7 @@ const NAV_ITEMS = [
   { href: "#contact", label: "Contact" },
 ] as const;
 
-type ProductSolution = {
-  num: string;
-  tag: string;
-  title: string;
-  badge?: string;
-  summary: string;
-  capabilities: string[];
-  honestNote?: string;
-};
-
-const PRODUCT_SOLUTIONS: ProductSolution[] = [
+const PRODUCT_SOLUTIONS: ProductPillar[] = [
   {
     num: "01",
     tag: "01 / VOICE & CALL MANAGEMENT",
@@ -45,6 +55,8 @@ const PRODUCT_SOLUTIONS: ProductSolution[] = [
       "Active call monitoring and historical call records",
       "Voicemail, callbacks, and customer follow-ups",
     ],
+    previewDomain: "workspace.mpange.app/live-calls",
+    previewKind: "voice",
   },
   {
     num: "02",
@@ -59,6 +71,8 @@ const PRODUCT_SOLUTIONS: ProductSolution[] = [
       "Queue and campaign management",
       "Customer feedback and follow-up activities",
     ],
+    previewDomain: "workspace.mpange.app/tickets",
+    previewKind: "workspace",
   },
   {
     num: "03",
@@ -75,6 +89,8 @@ const PRODUCT_SOLUTIONS: ProductSolution[] = [
     ],
     honestNote:
       "Emerging capability — NileAGI backend integration has documented API-level tests; live AI telephone routing is still being verified and is not yet advertised as fully operational.",
+    previewDomain: "workspace.mpange.app/ai-assistant",
+    previewKind: "ai",
   },
   {
     num: "04",
@@ -88,6 +104,8 @@ const PRODUCT_SOLUTIONS: ProductSolution[] = [
       "Agent workload and handling overview",
       "Support ticket status and follow-up tracking",
     ],
+    previewDomain: "workspace.mpange.app/analytics",
+    previewKind: "analytics",
   },
 ];
 
@@ -245,26 +263,64 @@ function SecurityDiagram({ kind }: { kind: (typeof SECURITY_STEPS)[number]["diag
   );
 }
 
+/** Ventra hero lockup — full-bleed line, shrunk to fit the viewport width exactly like Ventra. */
+function HeroLockup() {
+  const ref = useRef<HTMLHeadingElement | null>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const inner = el.querySelector<HTMLElement>(".mp-mkt-hero-lockup-inner");
+    const fit = () => {
+      el.style.fontSize = "";
+      if (!inner) return;
+      const cs = getComputedStyle(el);
+      const avail = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const widest = Math.max(
+        inner.scrollWidth,
+        ...Array.from(inner.children).map((c) => (c as HTMLElement).scrollWidth),
+      );
+      const size = parseFloat(cs.fontSize);
+      if (widest > avail && size) {
+        el.style.fontSize = Math.floor((avail / widest) * size * 100) / 100 + "px";
+      }
+    };
+    fit();
+    document.fonts?.ready.then(fit).catch(() => undefined);
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
+  return (
+    <h2
+      ref={ref}
+      className="mp-mkt-hero-lockup mp-mkt-ent-3"
+      aria-label="Designed to be remembered"
+    >
+      <span className="mp-mkt-hero-lockup-inner">
+        <span className="mp-mkt-hero-lockup-lead">DESIGNED TO</span>{" "}
+        <span className="mp-mkt-hero-lockup-be">BE</span>{" "}
+        <span className="mp-mkt-hero-lockup-italic">REMEMBERED</span>
+      </span>
+    </h2>
+  );
+}
+
 export function MarketingHome() {
+  const [quoteScope, setQuoteScope] = useState<QuoteScope>(DEFAULT_QUOTE_SCOPE);
+  const [scopeSyncedCount, setScopeSyncedCount] = useState(0);
+
+  function handleSendScopeToContact() {
+    setScopeSyncedCount((c) => c + 1);
+    const contactEl = document.getElementById("contact");
+    if (contactEl) {
+      contactEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
   const [menuOpen, setMenuOpen] = useState(false);
   const [navDark, setNavDark] = useState(false);
   const [heroPulseProgress, setHeroPulseProgress] = useState(0);
   const [closingPulseProgress, setClosingPulseProgress] = useState(0);
-  const [kineticIndex, setKineticIndex] = useState(0);
   const heroRef = useRef<HTMLElement | null>(null);
   const closingRef = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) return;
-
-    const id = window.setInterval(() => {
-      setKineticIndex((prev) => (prev + 1) % KINETIC_SERVICES.length);
-    }, 2600);
-    return () => window.clearInterval(id);
-  }, []);
 
   useEffect(() => {
     const prefersReduced =
@@ -512,12 +568,7 @@ export function MarketingHome() {
             <div className="mp-mkt-hero-bottom">
               <div>
                 <div className="mp-mkt-kinetic-wrap mp-mkt-ent-1" aria-live="off">
-                  <span key={kineticIndex} className="mp-mkt-kinetic-item">
-                    {KINETIC_SERVICES[kineticIndex]}
-                  </span>
-                  <span className="mp-mkt-kinetic-static">
-                    Voice · Support Workspace · AI · Reporting
-                  </span>
+                  <SplitLetterMorph phrases={HERO_MORPH_PHRASES} intervalMs={3200} size="hero" />
                 </div>
 
                 <h1 id="hero-heading" className="mp-mkt-hero-title mp-mkt-ent-2">
@@ -566,243 +617,82 @@ export function MarketingHome() {
               </div>
             </div>
           </div>
+          {/* Ventra hero lockup: monumental full-width bottom line */}
+          <HeroLockup />
         </section>
 
         {/* 1B. QUIETER EDITORIAL BEAT — The Business Problem */}
-        <section className="mp-mkt-quiet-beat mp-mkt-grain" aria-label="The business problem">
+        {/* 2. VENTRA-INSPIRED DARK PINNED EDITORIAL VERDICTS STAGE */}
+        <EditorialVerdictsStage />
+
+        {/* 2B. KINETIC INTERSTITIAL ("Time to show off some." + Split-Letter Morph) */}
+        <KineticInterstitial
+          eyebrow="BUILT FOR LIVE CALL OPERATIONS"
+          words={["Time", "to", "see", "it"]}
+          italicWord="work."
+          morphPhrases={INTERSTITIAL_MORPH_PHRASES}
+        />
+
+        {/* 3. PRODUCTS — Monumental Numbered Showcase + Workspace Roles */}
+        <section
+          id="products"
+          aria-labelledby="products-heading"
+          className="mp-mkt-showcase-section mp-mkt-grain"
+        >
           <div className="mp-mkt-container">
-            <div className="mp-mkt-beat-thread" aria-hidden="true" />
-            <p className="mp-mkt-mono" style={{ color: "#93c5fd", marginBottom: "1rem" }}>
-              The business problem
-            </p>
-            <p className="mp-mkt-beat-statement">
-              Calls get missed. Support requests are forgotten. Customer context breaks apart.
-            </p>
-            <p className="mp-mkt-beat-sub">
-              African businesses field customer enquiries across channels while managers struggle to
-              see how their teams are performing. Mpange brings communication, customer history,
-              support tasks, and team management into one multi-tenant workspace — without the
-              complexity of maintaining traditional call center infrastructure.
-            </p>
-            <div className="mp-mkt-beat-thread-out" aria-hidden="true" />
-          </div>
-        </section>
-
-        {/* 2. HOW IT WORKS — 5-Step Scroll-Driven Call Journey */}
-        <CallJourneySection />
-
-        {/* Atmospheric transition: Dark Ink -> Warm Paper */}
-        <div className="mp-mkt-fade-to-paper" aria-hidden="true" />
-
-        {/* 3. PRODUCTS + WORKSPACE ROLES (Warm Paper) */}
-        <section id="products" aria-labelledby="products-heading" className="mp-mkt-paper-section">
-          <div className="mp-mkt-container">
-            <div
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                justifyContent: "space-between",
-                alignItems: "flex-end",
-                gap: "1.5rem",
-                marginBottom: "clamp(2.5rem, 4.5vw, 3.75rem)",
-              }}
-            >
+            <div className="mp-mkt-showcase-intro">
               <div>
-                <span
-                  className="mp-mkt-mono"
-                  style={{ color: "var(--mp-accent)", display: "block", marginBottom: "0.75rem" }}
-                >
-                  Core Product Solutions
+                <span className="mp-mkt-mono" style={{ color: "var(--mp-blue-bright)" }}>
+                  01–04 / CORE PRODUCT SOLUTIONS
                 </span>
-                <h2 id="products-heading" className="mp-mkt-display-h2">
-                  Built for real{" "}
+                <h2
+                  id="products-heading"
+                  className="mp-mkt-display-h2"
+                  style={{ marginTop: "0.75rem", color: "var(--mp-text-light)" }}
+                >
+                  Four pillars in{" "}
                   <span className="mp-mkt-serif-italic" style={{ fontWeight: 400 }}>
-                    customer operations.
+                    one workspace.
                   </span>
                 </h2>
               </div>
-              <p
-                style={{
-                  margin: 0,
-                  maxWidth: "46ch",
-                  color: "var(--mp-text-dark-muted)",
-                  fontSize: "0.975rem",
-                }}
-              >
-                Four integrated product pillars inside one multi-tenant workspace — designed to give
-                African businesses professional customer service from day one.
+              <p className="mp-mkt-showcase-intro-copy">
+                Voice calling, customer support coordination, emerging Kiswahili AI assistance, and
+                verified operational reporting — built for African businesses without legacy PBX
+                complexity.
               </p>
             </div>
 
-            <div className="mp-mkt-products-grid">
-              {PRODUCT_SOLUTIONS.map((product) => (
-                <article key={product.num} className="mp-mkt-product-cell">
-                  <div>
-                    <div
-                      style={{
-                        display: "flex",
-                        flexWrap: "wrap",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        gap: "0.6rem",
-                        marginBottom: "0.9rem",
-                      }}
-                    >
-                      <span className="mp-mkt-mono" style={{ color: "var(--mp-text-dark-muted)" }}>
-                        {product.tag}
-                      </span>
-                      {product.badge && (
-                        <span className="mp-mkt-emerging-badge">{product.badge}</span>
-                      )}
-                    </div>
-                    <h3 className="mp-mkt-service-big-title">{product.title}</h3>
-                    <p
-                      style={{
-                        margin: "0 0 1.25rem",
-                        color: "var(--mp-text-dark-muted)",
-                        fontSize: "0.95rem",
-                      }}
-                    >
-                      {product.summary}
-                    </p>
-                    <ul className="mp-mkt-asterisk-list">
-                      {product.capabilities.map((item) => (
-                        <li key={item}>
-                          <span className="mp-mkt-asterisk-mark" aria-hidden="true">
-                            *
-                          </span>
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    {product.honestNote && (
-                      <p className="mp-mkt-honest-note">{product.honestNote}</p>
-                    )}
-                  </div>
-                </article>
-              ))}
-            </div>
+            <MonumentalProductShowcase pillars={PRODUCT_SOLUTIONS} />
 
-            {/* Workspace Roles + Operations Photography */}
-            <div className="mp-mkt-roles-block">
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "1fr",
-                  gap: "2.25rem",
-                }}
-              >
-                <div
-                  style={{
-                    display: "flex",
-                    flexWrap: "wrap",
-                    justifyContent: "space-between",
-                    alignItems: "flex-end",
-                    gap: "1.5rem",
-                  }}
-                >
-                  <div>
-                    <span
-                      className="mp-mkt-mono"
-                      style={{
-                        color: "var(--mp-accent)",
-                        display: "block",
-                        marginBottom: "0.7rem",
-                      }}
-                    >
-                      Workspace Roles
+            {/* 3 Workspace Roles */}
+            <div className="mp-mkt-roles-band">
+              <div className="mp-mkt-roles-head">
+                <span className="mp-mkt-mono" style={{ color: "var(--mp-blue-bright)" }}>
+                  WORKSPACE ROLES · MULTI-TENANT ACCESS
+                </span>
+                <h3 className="mp-mkt-roles-h3">
+                  Built for operators, organization admins, and platform teams.
+                </h3>
+              </div>
+
+              <div className="mp-mkt-roles-grid">
+                {WORKSPACE_ROLES.map((item) => (
+                  <article key={item.num} className="mp-mkt-role-card">
+                    <span className="mp-mkt-mono" style={{ color: "var(--mp-blue-bright)" }}>
+                      {item.num} / ROLE
                     </span>
-                    <h3
-                      className="mp-mkt-display-h2"
-                      style={{ fontSize: "clamp(1.85rem, 3.6vw, 3rem)" }}
-                    >
-                      Clear control for{" "}
-                      <span className="mp-mkt-serif-italic" style={{ fontWeight: 400 }}>
-                        every role.
-                      </span>
-                    </h3>
-                  </div>
-                  <p
-                    style={{
-                      margin: 0,
-                      maxWidth: "44ch",
-                      color: "var(--mp-text-dark-muted)",
-                      fontSize: "0.95rem",
-                    }}
-                  >
-                    Every person sees only the conversations, settings, and tenants that belong to
-                    their role inside Mpange Call Center.
-                  </p>
-                </div>
-
-                <div className="mp-mkt-roles-grid">
-                  {WORKSPACE_ROLES.map((item) => (
-                    <div key={item.num} className="mp-mkt-role-col">
-                      <span
-                        className="mp-mkt-mono"
-                        style={{
-                          color: "var(--mp-accent)",
-                          display: "block",
-                          marginBottom: "0.55rem",
-                        }}
-                      >
-                        {item.num} / ROLE
-                      </span>
-                      <h4
-                        style={{
-                          margin: "0 0 0.6rem",
-                          fontFamily: "var(--mp-font-display)",
-                          fontSize: "1.25rem",
-                          fontWeight: 900,
-                          letterSpacing: "-0.02em",
-                          color: "var(--mp-text-dark)",
-                        }}
-                      >
-                        {item.role}
-                      </h4>
-                      <p
-                        style={{
-                          margin: 0,
-                          color: "var(--mp-text-dark-muted)",
-                          fontSize: "0.93rem",
-                        }}
-                      >
-                        {item.summary}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-
-                <figure className="mp-mkt-team-frame">
-                  <img
-                    src="/images/team-operations.jpg"
-                    alt="Tanzanian customer support specialists collaborating at desks with headsets inside the Mpange Call Center workspace"
-                    width={1408}
-                    height={768}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <figcaption
-                    className="mp-mkt-mono"
-                    style={{
-                      padding: "0.75rem 1rem",
-                      background: "var(--mp-paper-soft)",
-                      color: "var(--mp-text-dark-muted)",
-                      borderTop: "1px solid var(--mp-line-dark)",
-                      display: "flex",
-                      justifyContent: "space-between",
-                      flexWrap: "wrap",
-                      gap: "0.5rem",
-                    }}
-                  >
-                    <span>Dar es Salaam · Customer support workspace</span>
-                    <span>Operators · Organization Admins · Platform Admins</span>
-                  </figcaption>
-                </figure>
+                    <h4>{item.role}</h4>
+                    <p>{item.summary}</p>
+                  </article>
+                ))}
               </div>
             </div>
           </div>
         </section>
+
+        {/* 3B. HOW IT WORKS — 5-Step Interactive Call Journey (Preserved) */}
+        <CallJourneySection />
 
         {/* 4. SOLUTIONS — 6 Target Industries (Explicitly Labeled Example Scenarios) */}
         <section
@@ -944,193 +834,15 @@ export function MarketingHome() {
           </div>
         </section>
 
-        {/* 6. PRICING — Architectural Ledger + Request a Quote */}
-        <section
-          id="pricing"
-          aria-labelledby="pricing-heading"
-          className="mp-mkt-paper-section"
-          style={{ borderTop: "1px solid var(--mp-line-dark)" }}
-        >
-          <div className="mp-mkt-container">
-            <div className="mp-mkt-pricing-grid">
-              <div>
-                <span
-                  className="mp-mkt-mono"
-                  style={{ color: "var(--mp-accent)", display: "block", marginBottom: "0.75rem" }}
-                >
-                  Pricing
-                </span>
-                <h2 id="pricing-heading" className="mp-mkt-display-h2">
-                  Scoped to your{" "}
-                  <span className="mp-mkt-serif-italic" style={{ fontWeight: 400 }}>
-                    volume.
-                  </span>
-                </h2>
-                <p
-                  style={{
-                    margin: "1rem 0 0",
-                    maxWidth: "46ch",
-                    color: "var(--mp-text-dark-muted)",
-                    fontSize: "0.975rem",
-                  }}
-                >
-                  Public plan rates are not published yet. Request a tailored quote based on your
-                  business numbers, expected call and messaging traffic, and workspace seats.
-                </p>
-              </div>
+        {/* 6. INTERACTIVE PRICING — Request a Quote + Live Scope Builder */}
+        <InteractivePricingSection
+          scope={quoteScope}
+          onChangeScope={setQuoteScope}
+          onSendToContact={handleSendScopeToContact}
+        />
 
-              <div className="mp-mkt-pricing-box">
-                <div className="mp-mkt-pricing-rows">
-                  <div className="mp-mkt-pricing-row">
-                    <div>
-                      <div className="mp-mkt-mono" style={{ color: "var(--mp-accent)" }}>
-                        01 / Voice
-                      </div>
-                      <div style={{ fontWeight: 700, marginTop: "0.2rem" }}>Call minutes</div>
-                    </div>
-                    <span className="mp-mkt-mono" style={{ color: "var(--mp-text-dark-muted)" }}>
-                      Inbound &amp; outbound · Request a quote
-                    </span>
-                  </div>
-
-                  <div className="mp-mkt-pricing-row">
-                    <div>
-                      <div className="mp-mkt-mono" style={{ color: "var(--mp-accent)" }}>
-                        02 / Messaging
-                      </div>
-                      <div style={{ fontWeight: 700, marginTop: "0.2rem" }}>SMS &amp; WhatsApp</div>
-                    </div>
-                    <span className="mp-mkt-mono" style={{ color: "var(--mp-text-dark-muted)" }}>
-                      Per message · Request a quote
-                    </span>
-                  </div>
-
-                  <div className="mp-mkt-pricing-row">
-                    <div>
-                      <div className="mp-mkt-mono" style={{ color: "var(--mp-accent)" }}>
-                        03 / Workspace
-                      </div>
-                      <div style={{ fontWeight: 700, marginTop: "0.2rem" }}>Agent seats</div>
-                    </div>
-                    <span className="mp-mkt-mono" style={{ color: "var(--mp-text-dark-muted)" }}>
-                      Operators &amp; admins · Request a quote
-                    </span>
-                  </div>
-                </div>
-
-                <div
-                  style={{
-                    marginTop: "1.75rem",
-                    display: "flex",
-                    flexWrap: "wrap",
-                    gap: "0.75rem",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                  }}
-                >
-                  <span className="mp-mkt-mono" style={{ color: "var(--mp-text-dark-muted)" }}>
-                    Custom tenant setup · No hidden infrastructure fees
-                  </span>
-                  <Link to="/register" className="mp-mkt-btn-accent">
-                    <span>Request a quote</span>
-                    <span>→</span>
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Atmospheric transition: Warm Paper -> Dark Ink */}
-        <div className="mp-mkt-fade-to-ink" aria-hidden="true" />
-
-        {/* 7. CONTACT / CLOSING — Returning Electric-Blue Signal Convergence */}
-        <section
-          ref={closingRef}
-          id="contact"
-          aria-labelledby="closing-heading"
-          className="mp-mkt-closing mp-mkt-grain"
-        >
-          <div className="mp-mkt-container">
-            <div className="mp-mkt-closing-signal" aria-hidden="true">
-              <div
-                className="mp-mkt-closing-line"
-                style={{
-                  transform: `scaleX(${0.35 + closingPulseProgress * 0.65})`,
-                }}
-              />
-              <div className="mp-mkt-closing-node" />
-            </div>
-
-            <div className="mp-mkt-closing-grid">
-              <div>
-                <span
-                  className="mp-mkt-mono"
-                  style={{ color: "#93c5fd", display: "block", marginBottom: "0.85rem" }}
-                >
-                  Contact · The signal finds its person
-                </span>
-                <h2
-                  id="closing-heading"
-                  className="mp-mkt-display-h2"
-                  style={{ fontSize: "clamp(2.8rem, 6.8vw, 6.2rem)" }}
-                >
-                  Let’s connect your line.
-                </h2>
-                <p
-                  className="mp-mkt-serif-italic"
-                  style={{
-                    margin: "1.25rem 0 0",
-                    fontSize: "1.25rem",
-                    color: "var(--mp-text-light-muted)",
-                    maxWidth: "42ch",
-                  }}
-                >
-                  Book a live demo with the Mpange team, discuss your business phone numbers and IVR
-                  setup, or sign in to your organization’s existing workspace.
-                </p>
-                <div style={{ marginTop: "1.5rem" }}>
-                  <Link
-                    to="/login"
-                    className="mp-mkt-nav-cta"
-                    style={{ color: "var(--mp-text-light)" }}
-                  >
-                    Sign in to existing workspace →
-                  </Link>
-                </div>
-              </div>
-
-              <div>
-                <div
-                  style={{
-                    borderTop: "1px solid var(--mp-line-light)",
-                    paddingTop: "1.25rem",
-                    marginBottom: "1.5rem",
-                  }}
-                >
-                  <div
-                    className="mp-mkt-mono"
-                    style={{ color: "var(--mp-text-light-muted)", marginBottom: "0.5rem" }}
-                  >
-                    Speak with the Mpange team
-                  </div>
-                  <p style={{ margin: 0, fontSize: "0.95rem", color: "var(--mp-text-light)" }}>
-                    Request a workspace walkthrough covering inbound/outbound voice, IVR menus,
-                    support tickets, role permissions, and a tailored quote for your organization.
-                  </p>
-                </div>
-                <Link
-                  to="/register"
-                  className="mp-mkt-btn-accent"
-                  style={{ width: "100%", justifyContent: "space-between", height: "54px" }}
-                >
-                  <span>Book a demo</span>
-                  <span>→</span>
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
+        {/* 7. INTERACTIVE CONTACT — Ventra "Let's begin." Closing + Working Inquiry Form */}
+        <InteractiveContactSection scope={quoteScope} scopeSyncedCount={scopeSyncedCount} />
       </main>
 
       {/* DEEP INK FOOTER */}
