@@ -84,7 +84,8 @@
   letter-spacing: -0.03em;
   line-height: 1;
   /* Fit the full nav label inside the padded section at every viewport. */
-  font-size: min(22vw, calc((100cqi - 2 * clamp(1.25rem, 3.8vw, 3.25rem)) / (var(--wm-chars, 8) * 0.82)));
+  /* 0.98 keeps Archivo 900 / stretch 125% glyphs inside the padded box, including PRODUCTS. */
+  font-size: min(20vw, calc((100cqi - 2 * clamp(1.25rem, 3.8vw, 3.25rem)) / (var(--wm-chars, 8) * 0.98)));
 }
 
 .mp-mkt-section-watermark.is-dark {
@@ -3569,10 +3570,10 @@
   align-items: center;
   gap: clamp(1.25rem, 3.2vw, 3.25rem);
   padding-top: clamp(0.5rem, 2vw, 1.5rem);
-  animation: mpWorkIn 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: mpWorkIn 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @keyframes mpWorkIn {
-  from { opacity: 0; transform: translateY(18px); }
+  from { opacity: 0; transform: translateY(24px); }
   to { opacity: 1; transform: translateY(0); }
 }
 .mp-mkt-root .mp-mkt-work-num {
@@ -3659,6 +3660,15 @@
   background: #0a1120;
   border-color: rgba(242, 239, 232, 0.12);
   box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.8);
+  transform-origin: center center;
+  will-change: transform;
+}
+.mp-mkt-root .mp-mkt-work-stage .mp-mkt-console-body {
+  will-change: transform;
+}
+.mp-mkt-root .mp-mkt-showcase-stage {
+  transform-origin: center center;
+  will-change: transform;
 }
 .mp-mkt-root .mp-mkt-work-stage .mp-mkt-console-chrome {
   position: relative;
@@ -3705,4 +3715,9 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .mp-mkt-root .mp-mkt-work-head { animation: none; }
+  .mp-mkt-root .mp-mkt-work-stage .mp-mkt-console-frame,
+  .mp-mkt-root .mp-mkt-work-stage .mp-mkt-console-body,
+  .mp-mkt-root .mp-mkt-showcase-stage {
+    transform: none !important;
+  }
 }

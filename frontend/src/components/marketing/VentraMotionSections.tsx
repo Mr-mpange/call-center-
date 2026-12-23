@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { cappedPeakScale, ventraFrameScale, ventraImageShift } from "./scrollMotion";
 
 /* ==========================================================================
    1. Ventra-inspired Interleaved Split-Letter Morph
@@ -1091,6 +1092,7 @@ function ProductBrowserFrame({
 export function MonumentalProductShowcase({ pillars }: { pillars: readonly ProductPillar[] }) {
   const [activeIdx, setActiveIdx] = useState(0);
   const itemRefs = useRef<(HTMLElement | null)[]>([]);
+  const stageRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [revealed, setRevealed] = useState<Record<number, boolean>>({ 0: true });
 
   useEffect(() => {
@@ -1120,6 +1122,38 @@ export function MonumentalProductShowcase({ pillars }: { pillars: readonly Produ
     });
 
     return () => io.disconnect();
+  }, [pillars]);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      stageRefs.current.forEach((stage) => {
+        if (!stage) return;
+        const rect = stage.getBoundingClientRect();
+        const travel = Math.max(1, window.innerHeight + rect.height);
+        const progress = Math.min(1, Math.max(0, (window.innerHeight - rect.top) / travel));
+        const peak = cappedPeakScale(stage.offsetWidth, window.innerWidth);
+        const scale = ventraFrameScale(progress, peak);
+        stage.style.transform = `scale(${scale.toFixed(4)})`;
+        const frame = stage.firstElementChild as HTMLElement | null;
+        if (frame) {
+          frame.style.transform = `translate3d(0, ${ventraImageShift(progress).toFixed(2)}%, 0)`;
+        }
+      });
+    };
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, [pillars]);
 
   return (
@@ -1164,7 +1198,12 @@ export function MonumentalProductShowcase({ pillars }: { pillars: readonly Produ
               </div>
             </div>
 
-            <div className="mp-mkt-showcase-stage">
+            <div
+              className="mp-mkt-showcase-stage"
+              ref={(el) => {
+                stageRefs.current[idx] = el;
+              }}
+            >
               <ProductBrowserFrame kind={pillar.previewKind} domain={pillar.previewDomain} />
             </div>
           </article>

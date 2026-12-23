@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Check } from "lucide-react";
 import { SectionWatermark } from "./SectionWatermark";
+import { cappedPeakScale, ventraFrameScale, ventraImageShift } from "./scrollMotion";
 
 type JourneyStep = {
   id: string;
@@ -127,6 +128,8 @@ const JOURNEY_STEPS: JourneyStep[] = [
 export function CallJourneySection() {
   const [activeIndex, setActiveIndex] = useState(0);
   const trackRef = useRef<HTMLDivElement | null>(null);
+  const frameRef = useRef<HTMLDivElement | null>(null);
+  const bodyRef = useRef<HTMLDivElement | null>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const manualLockUntilRef = useRef(0);
 
@@ -137,22 +140,45 @@ export function CallJourneySection() {
     if (prefersReduced) return;
 
     let rafId = 0;
+    const applyFrameMotion = (localProgress: number) => {
+      const frame = frameRef.current;
+      const body = bodyRef.current;
+      if (!frame) return;
+      const peak = cappedPeakScale(frame.offsetWidth, window.innerWidth);
+      const scale = ventraFrameScale(localProgress, peak);
+      frame.style.transform = `scale(${scale.toFixed(4)})`;
+      if (body) {
+        body.style.transform = `translate3d(0, ${ventraImageShift(localProgress).toFixed(2)}%, 0)`;
+      }
+    };
+
     const updateFromScroll = () => {
       rafId = 0;
-      if (window.innerWidth < 1024) return;
-      if (Date.now() < manualLockUntilRef.current) return;
       const track = trackRef.current;
       if (!track) return;
 
       const rect = track.getBoundingClientRect();
-      const scrollable = rect.height - window.innerHeight;
-      if (scrollable <= 40) return;
-
+      const scrollable = Math.max(1, rect.height - window.innerHeight);
       const progress = Math.min(1, Math.max(0, -rect.top / scrollable));
-      const nextIndex = Math.min(
-        JOURNEY_STEPS.length - 1,
-        Math.floor(progress * JOURNEY_STEPS.length),
-      );
+      const raw = progress * JOURNEY_STEPS.length;
+      const nextIndex = Math.min(JOURNEY_STEPS.length - 1, Math.floor(raw));
+      const local =
+        nextIndex === JOURNEY_STEPS.length - 1 ? Math.min(1, raw - nextIndex) : raw - nextIndex;
+      if (window.innerWidth < 1024) {
+        const frame = frameRef.current;
+        if (frame) {
+          const frameRect = frame.getBoundingClientRect();
+          const travel = Math.max(1, window.innerHeight + frameRect.height);
+          const seen = Math.min(1, Math.max(0, (window.innerHeight - frameRect.top) / travel));
+          applyFrameMotion(seen);
+        }
+        return;
+      }
+
+      applyFrameMotion(progress >= 1 ? 1 : local);
+
+      if (Date.now() < manualLockUntilRef.current) return;
+      if (scrollable <= 40) return;
       setActiveIndex((prev) => (prev === nextIndex ? prev : nextIndex));
     };
 
@@ -300,6 +326,7 @@ export function CallJourneySection() {
                 role="tabpanel"
                 aria-labelledby={`journey-tab-${current.id}`}
                 aria-live="polite"
+                ref={frameRef}
                 className="mp-mkt-console-frame"
               >
                 <div className="mp-mkt-console-chrome">
@@ -323,7 +350,7 @@ export function CallJourneySection() {
                   />
                 </div>
 
-                <div className="mp-mkt-console-body">
+                <div ref={bodyRef} className="mp-mkt-console-body">
                   <div>
                     <div
                       className="mp-mkt-mono"
