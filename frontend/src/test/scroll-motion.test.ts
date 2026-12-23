@@ -18,8 +18,8 @@ describe("Ventra-matched scroll motion", () => {
   });
 
   it("keeps a scaled frame inside the viewport", () => {
-    expect(cappedPeakScale(1040, 1280) * 1040).toBeLessThanOrEqual(1280 - 24 + 0.01);
-    expect(cappedPeakScale(335, 375) * 335).toBeLessThanOrEqual(375 - 24 + 0.01);
+    expect(cappedPeakScale(1040, 1280) * 1040).toBeLessThanOrEqual(1280 - 32 + 0.01);
+    expect(cappedPeakScale(335, 375) * 335).toBeLessThanOrEqual(375 - 32 + 0.01);
   });
 
   it("keeps reduced-motion and no-JS fallbacks in the marketing styles", () => {
@@ -33,5 +33,10 @@ describe("Ventra-matched scroll motion", () => {
     );
     expect(journey).toContain("ventraFrameScale");
     expect(journey).toContain("prefers-reduced-motion: reduce");
+    expect(journey).toContain("StageBackdrop");
+    const backdrop = readFileSync(resolve("src/components/marketing/StageBackdrop.tsx"), "utf8");
+    expect(backdrop).toContain("image/avif");
+    expect(backdrop).toContain('loading={eager ? "eager" : "lazy"}');
+    expect(backdrop).toContain('aria-hidden="true"');
   });
 });

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { cappedPeakScale, ventraFrameScale, ventraImageShift } from "./scrollMotion";
+import { StageBackdrop, type SceneId } from "./StageBackdrop";
 
 /* ==========================================================================
    1. Ventra-inspired Interleaved Split-Letter Morph
@@ -944,6 +945,13 @@ export type ProductPillar = {
   previewKind: "voice" | "workspace" | "ai" | "analytics";
 };
 
+const PRODUCT_SCENES: Record<ProductPillar["previewKind"], SceneId> = {
+  voice: "product-01-voice",
+  workspace: "product-02-workspace",
+  ai: "product-03-ai",
+  analytics: "product-04-analytics",
+};
+
 function ProductBrowserFrame({
   kind,
   domain,
@@ -1134,12 +1142,12 @@ export function MonumentalProductShowcase({ pillars }: { pillars: readonly Produ
         const rect = stage.getBoundingClientRect();
         const travel = Math.max(1, window.innerHeight + rect.height);
         const progress = Math.min(1, Math.max(0, (window.innerHeight - rect.top) / travel));
-        const peak = cappedPeakScale(stage.offsetWidth, window.innerWidth);
+        const peak = cappedPeakScale(stage.offsetWidth, window.innerWidth - 16);
         const scale = ventraFrameScale(progress, peak);
         stage.style.transform = `scale(${scale.toFixed(4)})`;
-        const frame = stage.firstElementChild as HTMLElement | null;
-        if (frame) {
-          frame.style.transform = `translate3d(0, ${ventraImageShift(progress).toFixed(2)}%, 0)`;
+        const media = stage.querySelector<HTMLElement>(".mp-mkt-scene-media");
+        if (media) {
+          media.style.transform = `translate3d(0, ${ventraImageShift(progress).toFixed(2)}%, 0) scale(1.07)`;
         }
       });
     };
@@ -1204,7 +1212,9 @@ export function MonumentalProductShowcase({ pillars }: { pillars: readonly Produ
                 stageRefs.current[idx] = el;
               }}
             >
-              <ProductBrowserFrame kind={pillar.previewKind} domain={pillar.previewDomain} />
+              <StageBackdrop scene={PRODUCT_SCENES[pillar.previewKind]} eager={idx === 0}>
+                <ProductBrowserFrame kind={pillar.previewKind} domain={pillar.previewDomain} />
+              </StageBackdrop>
             </div>
           </article>
         );

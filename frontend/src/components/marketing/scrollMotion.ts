@@ -17,7 +17,7 @@ export function cappedPeakScale(
   viewportWidth: number,
   desired = 1.14286,
 ): number {
-  const room = Math.max(1, viewportWidth - 24);
+  const room = Math.max(1, viewportWidth - 32);
   const width = Math.max(1, frameWidth);
   return Math.max(1, Math.min(desired, room / width));
 }

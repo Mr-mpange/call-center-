@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Check } from "lucide-react";
 import { SectionWatermark } from "./SectionWatermark";
 import { cappedPeakScale, ventraFrameScale, ventraImageShift } from "./scrollMotion";
+import { StageBackdrop, type SceneId } from "./StageBackdrop";
 
 type JourneyStep = {
   id: string;
@@ -15,6 +16,7 @@ type JourneyStep = {
   agentHandles: string;
   businessEscalation: string;
   recordedOutcome: string[];
+  scene: SceneId;
 };
 
 const JOURNEY_STEPS: JourneyStep[] = [
@@ -38,6 +40,7 @@ const JOURNEY_STEPS: JourneyStep[] = [
       "Caller ID & business phone number logged to active call records",
       "Customer history matched in Kili Coastal Ferries' tenant workspace",
     ],
+    scene: "journey-01-incoming",
   },
   {
     id: "greeting-or-ivr",
@@ -59,6 +62,7 @@ const JOURNEY_STEPS: JourneyStep[] = [
       "Greeting played: Kili Coastal Ferries (Kiswahili / English)",
       "IVR selection recorded: Option 1 → Bookings queue",
     ],
+    scene: "journey-02-ivr",
   },
   {
     id: "agent-connection",
@@ -80,6 +84,7 @@ const JOURNEY_STEPS: JourneyStep[] = [
       "Connected via WebRTC softphone to Operator Neema M.",
       "Verified customer contact & booking reference #KF-4821",
     ],
+    scene: "journey-03-agent",
   },
   {
     id: "resolution-or-escalation",
@@ -101,6 +106,7 @@ const JOURNEY_STEPS: JourneyStep[] = [
       "Booking updated: Fri 14:00 → Sat 10:00 (2 seats confirmed)",
       "Escalation ticket assigned to Operations Duty Manager (fee waiver)",
     ],
+    scene: "journey-04-escalation",
   },
   {
     id: "recorded-outcome",
@@ -122,6 +128,7 @@ const JOURNEY_STEPS: JourneyStep[] = [
       "Call record & duration saved under Kili Coastal Ferries",
       "Support ticket #ESC-119 active · Follow-up callback scheduled",
     ],
+    scene: "journey-05-recorded",
   },
 ];
 
@@ -149,6 +156,10 @@ export function CallJourneySection() {
       frame.style.transform = `scale(${scale.toFixed(4)})`;
       if (body) {
         body.style.transform = `translate3d(0, ${ventraImageShift(localProgress).toFixed(2)}%, 0)`;
+      }
+      const media = frame.querySelector<HTMLElement>(".mp-mkt-scene-media");
+      if (media) {
+        media.style.transform = `translate3d(0, ${ventraImageShift(localProgress).toFixed(2)}%, 0) scale(1.07)`;
       }
     };
 
@@ -320,149 +331,152 @@ export function CallJourneySection() {
                 })}
               </div>
 
-              {/* Right: Sharp Ventra-style Browser/Console Frame */}
-              <div
-                id="journey-panel"
-                role="tabpanel"
-                aria-labelledby={`journey-tab-${current.id}`}
-                aria-live="polite"
-                ref={frameRef}
-                className="mp-mkt-console-frame"
-              >
-                <div className="mp-mkt-console-chrome">
-                  <div className="mp-mkt-console-dots" aria-hidden="true">
-                    <span />
-                    <span />
-                    <span />
-                  </div>
-                  <div className="mp-mkt-boxed-tag" style={{ color: "var(--mp-text-light)" }}>
-                    Example · Ref #KF-4821 · Step {current.num}/05
-                  </div>
-                  <span className="mp-mkt-mono" style={{ color: "#93c5fd" }}>
-                    {current.timestamp}
-                  </span>
-                </div>
-
-                <div className="mp-mkt-console-progress" aria-hidden="true">
+              {/* Console sits on a per-step scene, matching the #work frame stage. */}
+              <div ref={frameRef} className="mp-mkt-console-scene">
+                <StageBackdrop scene={current.scene} eager={activeIndex === 0}>
                   <div
-                    className="mp-mkt-console-progress-fill"
-                    style={{ width: `${progressPct}%` }}
-                  />
-                </div>
-
-                <div ref={bodyRef} className="mp-mkt-console-body">
-                  <div>
-                    <div
-                      className="mp-mkt-mono"
-                      style={{ color: "#93c5fd", marginBottom: "0.45rem" }}
-                    >
-                      {current.statusTag}
-                    </div>
-                    <div
-                      style={{
-                        borderLeft: "2px solid rgba(255,255,255,0.22)",
-                        paddingLeft: "0.95rem",
-                      }}
-                    >
-                      <div
-                        className="mp-mkt-mono"
-                        style={{ color: "#94a3b8", marginBottom: "0.25rem" }}
-                      >
-                        Customer · Amina Hassan (Example)
-                      </div>
-                      <p style={{ margin: 0, fontSize: "0.93rem", color: "#e2e8f0" }}>
-                        {current.callerLine}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div
-                    style={{
-                      borderLeft: "2px solid var(--mp-accent)",
-                      paddingLeft: "0.95rem",
-                      background: "rgba(37, 99, 235, 0.08)",
-                      padding: "0.85rem 1rem",
-                    }}
+                    id="journey-panel"
+                    role="tabpanel"
+                    aria-labelledby={`journey-tab-${current.id}`}
+                    aria-live="polite"
+                    className="mp-mkt-console-frame"
                   >
-                    <div
-                      className="mp-mkt-mono"
-                      style={{ color: "#93c5fd", marginBottom: "0.3rem" }}
-                    >
-                      Mpange Workspace · {current.label}
-                    </div>
-                    <p style={{ margin: 0, fontSize: "0.93rem", color: "#f8fafc" }}>
-                      {current.agentLine}
-                    </p>
-                  </div>
-
-                  <div className="mp-mkt-console-split">
-                    <div>
-                      <div
-                        className="mp-mkt-mono"
-                        style={{ color: "#93c5fd", marginBottom: "0.35rem" }}
-                      >
-                        What Mpange handles
+                    <div className="mp-mkt-console-chrome">
+                      <div className="mp-mkt-console-dots" aria-hidden="true">
+                        <span />
+                        <span />
+                        <span />
                       </div>
-                      <p style={{ margin: 0, fontSize: "0.84rem", color: "#cbd5e1" }}>
-                        {current.agentHandles}
-                      </p>
-                    </div>
-                    <div>
-                      <div
-                        className="mp-mkt-mono"
-                        style={{ color: "#f59e0b", marginBottom: "0.35rem" }}
-                      >
-                        When it goes back to the team
+                      <div className="mp-mkt-boxed-tag" style={{ color: "var(--mp-text-light)" }}>
+                        Example · Ref #KF-4821 · Step {current.num}/05
                       </div>
-                      <p style={{ margin: 0, fontSize: "0.84rem", color: "#cbd5e1" }}>
-                        {current.businessEscalation}
-                      </p>
+                      <span className="mp-mkt-mono" style={{ color: "#93c5fd" }}>
+                        {current.timestamp}
+                      </span>
                     </div>
-                  </div>
 
-                  <div
-                    style={{
-                      borderTop: "1px solid var(--mp-line-light)",
-                      paddingTop: "1rem",
-                    }}
-                  >
-                    <div
-                      className="mp-mkt-mono"
-                      style={{ color: "#94a3b8", marginBottom: "0.5rem" }}
-                    >
-                      Recorded in Mpange Call Center
+                    <div className="mp-mkt-console-progress" aria-hidden="true">
+                      <div
+                        className="mp-mkt-console-progress-fill"
+                        style={{ width: `${progressPct}%` }}
+                      />
                     </div>
-                    <ul
-                      style={{
-                        listStyle: "none",
-                        margin: 0,
-                        padding: 0,
-                        display: "grid",
-                        gap: "0.45rem",
-                      }}
-                    >
-                      {current.recordedOutcome.map((item) => (
-                        <li
-                          key={item}
+
+                    <div ref={bodyRef} className="mp-mkt-console-body">
+                      <div>
+                        <div
+                          className="mp-mkt-mono"
+                          style={{ color: "#93c5fd", marginBottom: "0.45rem" }}
+                        >
+                          {current.statusTag}
+                        </div>
+                        <div
                           style={{
-                            display: "flex",
-                            alignItems: "flex-start",
-                            gap: "0.5rem",
-                            fontSize: "0.84rem",
-                            color: "#e2e8f0",
+                            borderLeft: "2px solid rgba(255,255,255,0.22)",
+                            paddingLeft: "0.95rem",
                           }}
                         >
-                          <Check
-                            size={14}
-                            aria-hidden="true"
-                            style={{ color: "#60a5fa", marginTop: "3px", flexShrink: 0 }}
-                          />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
+                          <div
+                            className="mp-mkt-mono"
+                            style={{ color: "#94a3b8", marginBottom: "0.25rem" }}
+                          >
+                            Customer · Amina Hassan (Example)
+                          </div>
+                          <p style={{ margin: 0, fontSize: "0.93rem", color: "#e2e8f0" }}>
+                            {current.callerLine}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div
+                        style={{
+                          borderLeft: "2px solid var(--mp-accent)",
+                          paddingLeft: "0.95rem",
+                          background: "rgba(37, 99, 235, 0.08)",
+                          padding: "0.85rem 1rem",
+                        }}
+                      >
+                        <div
+                          className="mp-mkt-mono"
+                          style={{ color: "#93c5fd", marginBottom: "0.3rem" }}
+                        >
+                          Mpange Workspace · {current.label}
+                        </div>
+                        <p style={{ margin: 0, fontSize: "0.93rem", color: "#f8fafc" }}>
+                          {current.agentLine}
+                        </p>
+                      </div>
+
+                      <div className="mp-mkt-console-split">
+                        <div>
+                          <div
+                            className="mp-mkt-mono"
+                            style={{ color: "#93c5fd", marginBottom: "0.35rem" }}
+                          >
+                            What Mpange handles
+                          </div>
+                          <p style={{ margin: 0, fontSize: "0.84rem", color: "#cbd5e1" }}>
+                            {current.agentHandles}
+                          </p>
+                        </div>
+                        <div>
+                          <div
+                            className="mp-mkt-mono"
+                            style={{ color: "#f59e0b", marginBottom: "0.35rem" }}
+                          >
+                            When it goes back to the team
+                          </div>
+                          <p style={{ margin: 0, fontSize: "0.84rem", color: "#cbd5e1" }}>
+                            {current.businessEscalation}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div
+                        style={{
+                          borderTop: "1px solid var(--mp-line-light)",
+                          paddingTop: "1rem",
+                        }}
+                      >
+                        <div
+                          className="mp-mkt-mono"
+                          style={{ color: "#94a3b8", marginBottom: "0.5rem" }}
+                        >
+                          Recorded in Mpange Call Center
+                        </div>
+                        <ul
+                          style={{
+                            listStyle: "none",
+                            margin: 0,
+                            padding: 0,
+                            display: "grid",
+                            gap: "0.45rem",
+                          }}
+                        >
+                          {current.recordedOutcome.map((item) => (
+                            <li
+                              key={item}
+                              style={{
+                                display: "flex",
+                                alignItems: "flex-start",
+                                gap: "0.5rem",
+                                fontSize: "0.84rem",
+                                color: "#e2e8f0",
+                              }}
+                            >
+                              <Check
+                                size={14}
+                                aria-hidden="true"
+                                style={{ color: "#60a5fa", marginTop: "3px", flexShrink: 0 }}
+                              />
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
                   </div>
-                </div>
+                </StageBackdrop>
               </div>
             </div>
           </div>
