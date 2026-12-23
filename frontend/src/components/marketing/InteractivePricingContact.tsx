@@ -1,13 +1,15 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { SectionWatermark } from "./SectionWatermark";
+import {
+  formatQuotePrice,
+  priceFor,
+  quoteTotals,
+  type BillingPeriod,
+  type QuoteScope,
+} from "./quotePricing";
 
-export type QuoteScope = {
-  seats: string;
-  numbers: string;
-  orgMode: string;
-  modules: string[];
-};
+export type { QuoteScope };
 
 export const DEFAULT_QUOTE_SCOPE: QuoteScope = {
   seats: "6–20 operators",
@@ -55,6 +57,15 @@ export function formatQuoteScopeSummary(scope: QuoteScope): string {
   return `${scope.seats} · ${scope.numbers} · ${scope.orgMode} · Modules: ${mods}`;
 }
 
+function LivePrice({ monthlyTzs, period }: { monthlyTzs: number | null; period: BillingPeriod }) {
+  const label = formatQuotePrice(monthlyTzs, period);
+  return (
+    <span className="mp-mkt-live-price" key={`${label}-${period}`}>
+      {label}
+    </span>
+  );
+}
+
 export function InteractivePricingSection({
   scope,
   onChangeScope,
@@ -67,6 +78,7 @@ export function InteractivePricingSection({
   const sectionRef = useRef<HTMLElement | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [motionReady, setMotionReady] = useState(false);
+  const [period, setPeriod] = useState<BillingPeriod>("month");
 
   useEffect(() => {
     // Only hide content for the entrance reveal after hydration, so no-JS renders stay visible.
@@ -92,6 +104,12 @@ export function InteractivePricingSection({
     io.observe(el);
     return () => io.disconnect();
   }, []);
+
+  const totals = quoteTotals(scope);
+  const modulePrices = scope.modules.map((mod) => priceFor("modules", mod));
+  const moduleMonthly = modulePrices.every((amount) => amount != null)
+    ? modulePrices.reduce((sum, amount) => sum + (amount ?? 0), 0)
+    : null;
 
   function toggleModule(mod: string) {
     const exists = scope.modules.includes(mod);
@@ -144,10 +162,31 @@ export function InteractivePricingSection({
           </div>
 
           <p className="mp-mkt-pricing-lead">
-            Mpange Call Center does not publish fixed public plan rates. Configure your expected
-            team size, phone numbers, and workspace modules below to request an accurate quote or
-            walk through your setup directly with our team.
+            Mpange Call Center does not publish fixed public plan rates. Each choice below shows its
+            cost as you select it. Where no rate is published, the price stays Contact sales, and
+            the monthly and yearly totals do the same.
           </p>
+        </div>
+
+        <div className="mp-mkt-billing-toggle" role="group" aria-label="Billing period">
+          <button
+            type="button"
+            className={`mp-mkt-choice-btn ${period === "month" ? "is-active" : ""}`}
+            aria-pressed={period === "month"}
+            onClick={() => setPeriod("month")}
+          >
+            <span>Monthly</span>
+            <span className="mp-mkt-live-price">TSh / month</span>
+          </button>
+          <button
+            type="button"
+            className={`mp-mkt-choice-btn ${period === "year" ? "is-active" : ""}`}
+            aria-pressed={period === "year"}
+            onClick={() => setPeriod("year")}
+          >
+            <span>Yearly</span>
+            <span className="mp-mkt-live-price">TSh / year</span>
+          </button>
         </div>
 
         <div className="mp-mkt-pricing-interactive-grid">
@@ -158,8 +197,9 @@ export function InteractivePricingSection({
                 <span className="mp-mkt-mono" style={{ color: "var(--mp-blue)" }}>
                   01 / OPERATOR SEATS
                 </span>
-                <span className="mp-mkt-mono" style={{ color: "var(--mp-text-dark-muted)" }}>
-                  {scope.seats}
+                <span className="mp-mkt-scope-selected">
+                  <span>{scope.seats}</span>
+                  <LivePrice monthlyTzs={priceFor("seats", scope.seats)} period={period} />
                 </span>
               </div>
               <div className="mp-mkt-choice-row" role="group" aria-label="Operator seats">
@@ -173,7 +213,8 @@ export function InteractivePricingSection({
                       className={`mp-mkt-choice-btn ${active ? "is-active" : ""}`}
                       aria-pressed={active}
                     >
-                      {opt}
+                      <span>{opt}</span>
+                      <LivePrice monthlyTzs={priceFor("seats", opt)} period={period} />
                     </button>
                   );
                 })}
@@ -185,8 +226,9 @@ export function InteractivePricingSection({
                 <span className="mp-mkt-mono" style={{ color: "var(--mp-blue)" }}>
                   02 / BUSINESS PHONE NUMBERS
                 </span>
-                <span className="mp-mkt-mono" style={{ color: "var(--mp-text-dark-muted)" }}>
-                  {scope.numbers}
+                <span className="mp-mkt-scope-selected">
+                  <span>{scope.numbers}</span>
+                  <LivePrice monthlyTzs={priceFor("numbers", scope.numbers)} period={period} />
                 </span>
               </div>
               <div className="mp-mkt-choice-row" role="group" aria-label="Business phone numbers">
@@ -200,7 +242,8 @@ export function InteractivePricingSection({
                       className={`mp-mkt-choice-btn ${active ? "is-active" : ""}`}
                       aria-pressed={active}
                     >
-                      {opt}
+                      <span>{opt}</span>
+                      <LivePrice monthlyTzs={priceFor("numbers", opt)} period={period} />
                     </button>
                   );
                 })}
@@ -212,8 +255,9 @@ export function InteractivePricingSection({
                 <span className="mp-mkt-mono" style={{ color: "var(--mp-blue)" }}>
                   03 / WORKSPACE STRUCTURE
                 </span>
-                <span className="mp-mkt-mono" style={{ color: "var(--mp-text-dark-muted)" }}>
-                  {scope.orgMode}
+                <span className="mp-mkt-scope-selected">
+                  <span>{scope.orgMode}</span>
+                  <LivePrice monthlyTzs={priceFor("orgMode", scope.orgMode)} period={period} />
                 </span>
               </div>
               <div className="mp-mkt-choice-row" role="group" aria-label="Workspace structure">
@@ -227,7 +271,8 @@ export function InteractivePricingSection({
                       className={`mp-mkt-choice-btn ${active ? "is-active" : ""}`}
                       aria-pressed={active}
                     >
-                      {opt}
+                      <span>{opt}</span>
+                      <LivePrice monthlyTzs={priceFor("orgMode", opt)} period={period} />
                     </button>
                   );
                 })}
@@ -239,8 +284,9 @@ export function InteractivePricingSection({
                 <span className="mp-mkt-mono" style={{ color: "var(--mp-blue)" }}>
                   04 / CAPABILITY MODULES
                 </span>
-                <span className="mp-mkt-mono" style={{ color: "var(--mp-text-dark-muted)" }}>
-                  {scope.modules.length} SELECTED
+                <span className="mp-mkt-scope-selected">
+                  <span>{scope.modules.length} SELECTED</span>
+                  <LivePrice monthlyTzs={moduleMonthly} period={period} />
                 </span>
               </div>
               <div className="mp-mkt-module-grid">
@@ -261,6 +307,7 @@ export function InteractivePricingSection({
                         </span>
                       </span>
                       <span className="mp-mkt-module-note">{mod.note}</span>
+                      <LivePrice monthlyTzs={priceFor("modules", mod.id)} period={period} />
                     </button>
                   );
                 })}
@@ -269,7 +316,7 @@ export function InteractivePricingSection({
           </div>
 
           {/* Right column: Live Quote Summary Card */}
-          <aside className="mp-mkt-quote-summary" aria-live="polite">
+          <aside className="mp-mkt-quote-summary">
             <div className="mp-mkt-quote-card">
               <div className="mp-mkt-quote-top">
                 <span className="mp-mkt-mono" style={{ color: "var(--mp-blue-bright)" }}>
@@ -277,29 +324,41 @@ export function InteractivePricingSection({
                 </span>
                 <h3 className="mp-mkt-quote-title">Request a quote</h3>
                 <p className="mp-mkt-quote-sub">
-                  Pricing is scoped around your exact numbers, call routing flow, and operator seats
-                  — no invented public tiers.
+                  Each selection is listed with its cost. No public rate is published for these
+                  options, so the monthly and yearly totals stay Contact sales.
                 </p>
               </div>
 
               <dl className="mp-mkt-quote-dl">
-                <div>
-                  <dt>Team size</dt>
-                  <dd>{scope.seats}</dd>
-                </div>
-                <div>
-                  <dt>Phone numbers</dt>
-                  <dd>{scope.numbers}</dd>
-                </div>
-                <div>
-                  <dt>Tenant mode</dt>
-                  <dd>{scope.orgMode}</dd>
-                </div>
-                <div>
-                  <dt>Selected modules</dt>
-                  <dd>{scope.modules.join(" · ")}</dd>
-                </div>
+                {totals.lines.map((line) => (
+                  <div key={line.id}>
+                    <dt>{line.group}</dt>
+                    <dd className="mp-mkt-quote-line">
+                      <span>{line.label}</span>
+                      <LivePrice monthlyTzs={line.monthlyTzs} period={period} />
+                    </dd>
+                  </div>
+                ))}
               </dl>
+
+              <div className="mp-mkt-quote-totals" aria-live="polite">
+                <div className={period === "month" ? "is-current" : undefined}>
+                  <span>Monthly total</span>
+                  <LivePrice monthlyTzs={totals.monthlyTzs} period="month" />
+                </div>
+                <div className={period === "year" ? "is-current" : undefined}>
+                  <span>Yearly total</span>
+                  <LivePrice monthlyTzs={totals.monthlyTzs} period="year" />
+                </div>
+                <div>
+                  <span>Discount</span>
+                  <span className="mp-mkt-live-price">
+                    {totals.discountTzs == null
+                      ? "None published"
+                      : formatQuotePrice(totals.discountTzs, period)}
+                  </span>
+                </div>
+              </div>
 
               <div className="mp-mkt-quote-actions">
                 <button
