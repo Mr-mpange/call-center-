@@ -1,29 +1,76 @@
 import { describe, expect, it } from "vitest";
-import { defaultFlows, defaultGroups, groupReady, makeNode, memberError, MIN_FORWARD_NUMBERS, moveNode, nextStep, placeAt, removeNode, runHunt, type ForwardMember } from "@/lib/ivr";
+import {
+  defaultFlows,
+  defaultGroups,
+  groupReady,
+  makeNode,
+  memberError,
+  MIN_FORWARD_NUMBERS,
+  moveNode,
+  nextStep,
+  placeAt,
+  removeNode,
+  runHunt,
+  type ForwardMember,
+} from "@/lib/ivr";
 
-const m = (id: string, state: ForwardMember["state"], enabled = true): ForwardMember => ({ id, name: id, number: `+25571200000${id.length}`, enabled, state });
+const m = (id: string, state: ForwardMember["state"], enabled = true): ForwardMember => ({
+  id,
+  name: id,
+  number: `+25571200000${id.length}`,
+  enabled,
+  state,
+});
 
 describe("forwarding one number to many phones", () => {
   it("needs at least 7 switched-on phones before it can go live", () => {
     expect(MIN_FORWARD_NUMBERS).toBe(7);
-    const members = Array.from({ length: 6 }, (_, i) => ({ ...m(`p${i}`, "available"), number: `+2557120000${i}` }));
+    const members = Array.from({ length: 6 }, (_, i) => ({
+      ...m(`p${i}`, "available"),
+      number: `+2557120000${i}`,
+    }));
     expect(groupReady({ verified: true, members })).toBe(false);
-    expect(groupReady({ verified: true, members: [...members, { ...m("p6", "available"), number: "+25571200006" }] })).toBe(true);
+    expect(
+      groupReady({
+        verified: true,
+        members: [...members, { ...m("p6", "available"), number: "+25571200006" }],
+      }),
+    ).toBe(true);
   });
 
   it("skips busy and switched-off phones and connects the first free one", () => {
-    const r = runHunt({ strategy: "sequential", lastAnsweredId: null, members: [m("a", "busy"), m("b", "available", false), m("c", "no-answer"), m("d", "available"), m("e", "available")] });
+    const r = runHunt({
+      strategy: "sequential",
+      lastAnsweredId: null,
+      members: [
+        m("a", "busy"),
+        m("b", "available", false),
+        m("c", "no-answer"),
+        m("d", "available"),
+        m("e", "available"),
+      ],
+    });
     expect(r.answeredBy?.id).toBe("d");
     expect(r.steps.map((s) => s.result)).toEqual(["busy", "off", "no-answer", "answered"]);
   });
 
   it("round-robin starts after the phone that answered last time", () => {
-    const r = runHunt({ strategy: "round-robin", lastAnsweredId: "b", members: [m("a", "available"), m("b", "available"), m("c", "available")] });
+    const r = runHunt({
+      strategy: "round-robin",
+      lastAnsweredId: "b",
+      members: [m("a", "available"), m("b", "available"), m("c", "available")],
+    });
     expect(r.answeredBy?.id).toBe("c");
   });
 
   it("reports nobody when every phone is busy", () => {
-    expect(runHunt({ strategy: "simultaneous", lastAnsweredId: null, members: [m("a", "busy"), m("b", "no-answer")] }).answeredBy).toBeNull();
+    expect(
+      runHunt({
+        strategy: "simultaneous",
+        lastAnsweredId: null,
+        members: [m("a", "busy"), m("b", "no-answer")],
+      }).answeredBy,
+    ).toBeNull();
   });
 
   it("rejects duplicate numbers", () => {

@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { canAccessTenant, canCorrectTranscript, canDownloadRecording, getCallDetail, loadCallArtifacts, toCallDetail } from "@/lib/call-artifacts";
+import {
+  canAccessTenant,
+  canCorrectTranscript,
+  canDownloadRecording,
+  getCallDetail,
+  loadCallArtifacts,
+  toCallDetail,
+} from "@/lib/call-artifacts";
 
 describe("call artifact workflow", () => {
   it("starts unavailable when no provider artifact exists", () => {
@@ -11,7 +18,18 @@ describe("call artifact workflow", () => {
   });
 
   it("maps persisted call records without fabricating details", () => {
-    const call = toCallDetail({ id: "call-1", at: "2026-11-06T10:00:00.000Z", caller: "Caller", phone: "+255700000000", agent: "Agent", direction: "inbound", queue: "Billing", durationSec: 30, outcome: "resolved", summary: "Recorded call" });
+    const call = toCallDetail({
+      id: "call-1",
+      at: "2026-11-06T10:00:00.000Z",
+      caller: "Caller",
+      phone: "+255700000000",
+      agent: "Agent",
+      direction: "inbound",
+      queue: "Billing",
+      durationSec: 30,
+      outcome: "resolved",
+      summary: "Recorded call",
+    });
     expect(call.tenantId).toBe("workspace");
   });
 

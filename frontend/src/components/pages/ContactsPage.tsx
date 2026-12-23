@@ -110,7 +110,15 @@ export function ContactsPage() {
   async function add(e: FormEvent) {
     e.preventDefault();
     if (!form.name.trim() || !isDialable(form.phone)) return;
-    const candidate: Contact = { id: `p${Date.now()}`, ...form, lastContact: new Date().toISOString(), totalCalls: 0, doNotCall: false, consent: true, notes: "" };
+    const candidate: Contact = {
+      id: `p${Date.now()}`,
+      ...form,
+      lastContact: new Date().toISOString(),
+      totalCalls: 0,
+      doNotCall: false,
+      consent: true,
+      notes: "",
+    };
     try {
       const response = await apiPost<{ data?: Contact; contact?: Contact }>("contacts", candidate);
       setList((l) => [extractData(response, "contact", candidate), ...l]);
@@ -127,12 +135,18 @@ export function ContactsPage() {
     <AppShell>
       <PageHeader
         title="Contacts"
-        description={canManageContacts ? "Customer records, consent and quick dialing." : "Customers are matched from the reached caller number."}
-        actions={canManageContacts ? (
-          <Button size="sm" onClick={() => setOpen(true)}>
-            <Plus className="h-4 w-4" /> Add contact
-          </Button>
-        ) : undefined}
+        description={
+          canManageContacts
+            ? "Customer records, consent and quick dialing."
+            : "Customers are matched from the reached caller number."
+        }
+        actions={
+          canManageContacts ? (
+            <Button size="sm" onClick={() => setOpen(true)}>
+              <Plus className="h-4 w-4" /> Add contact
+            </Button>
+          ) : undefined
+        }
       />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <KpiCard
@@ -162,69 +176,73 @@ export function ContactsPage() {
         searchPlaceholder="Search name, phone, company…"
         toolbar={<FilterSelect label="Cities" value={city} onChange={setCity} options={cities} />}
       />
-      {canManageContacts && <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Add contact</DialogTitle>
-          </DialogHeader>
-          <form id="add-contact" onSubmit={add} className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="c-name">Full name</Label>
-              <Input
-                id="c-name"
-                required
-                value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="c-phone">Phone</Label>
-              <Input
-                id="c-phone"
-                required
-                placeholder="+255 7xx xxx xxx"
-                value={form.phone}
-                aria-invalid={phoneErr}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              />
-              {phoneErr && <p className="text-xs text-destructive">Enter a valid phone number.</p>}
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="c-email">Email</Label>
-              <Input
-                id="c-email"
-                type="email"
-                value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="c-co">Company</Label>
-              <Input
-                id="c-co"
-                value={form.company}
-                onChange={(e) => setForm({ ...form, company: e.target.value })}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="c-city">City</Label>
-              <Input
-                id="c-city"
-                value={form.city}
-                onChange={(e) => setForm({ ...form, city: e.target.value })}
-              />
-            </div>
-          </form>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)}>
-              Cancel
-            </Button>
-            <Button type="submit" form="add-contact">
-              Save contact
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>}
+      {canManageContacts && (
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Add contact</DialogTitle>
+            </DialogHeader>
+            <form id="add-contact" onSubmit={add} className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label htmlFor="c-name">Full name</Label>
+                <Input
+                  id="c-name"
+                  required
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="c-phone">Phone</Label>
+                <Input
+                  id="c-phone"
+                  required
+                  placeholder="+255 7xx xxx xxx"
+                  value={form.phone}
+                  aria-invalid={phoneErr}
+                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                />
+                {phoneErr && (
+                  <p className="text-xs text-destructive">Enter a valid phone number.</p>
+                )}
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="c-email">Email</Label>
+                <Input
+                  id="c-email"
+                  type="email"
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="c-co">Company</Label>
+                <Input
+                  id="c-co"
+                  value={form.company}
+                  onChange={(e) => setForm({ ...form, company: e.target.value })}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="c-city">City</Label>
+                <Input
+                  id="c-city"
+                  value={form.city}
+                  onChange={(e) => setForm({ ...form, city: e.target.value })}
+                />
+              </div>
+            </form>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setOpen(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" form="add-contact">
+                Save contact
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
     </AppShell>
   );
 }

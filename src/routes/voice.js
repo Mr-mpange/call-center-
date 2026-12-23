@@ -268,6 +268,9 @@ router.post('/events', (req, res) => {
   try {
     voiceLogStore.append(event);
     const historyResult = voiceCallHistory.recordInboundVoiceEvent(event);
+    if (historyResult?.tenantId) {
+      dashboardStore.recordWebhookEvent(historyResult.tenantId, { event: 'voice.events', endpoint: '/voice/events', code: 200, ms: 0, detail: event.sessionId || '' });
+    }
     const state = String(event.callSessionState || event.status || '').trim().toLowerCase().replace(/[\s_-]/g, '');
     if (historyResult?.tenantId && historyResult?.call?.businessId && ['completed', 'success', 'notanswered', 'aborted', 'failed', 'busy', 'cancelled', 'canceled', 'expired', 'rejected'].includes(state)) {
       const session = dashboardStore.getInboundVoiceSession(historyResult.tenantId, event.sessionId);

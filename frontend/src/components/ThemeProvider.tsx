@@ -40,7 +40,7 @@ function readTheme(): Theme {
 
 function getInitialTheme(): Theme {
   if (typeof document !== "undefined") {
-    const bootstrappedTheme = document.documentElement.dataset.theme;
+    const bootstrappedTheme = document.documentElement.dataset["theme"];
     if (bootstrappedTheme === "light" || bootstrappedTheme === "dark") return bootstrappedTheme;
   }
   return readTheme();
@@ -49,7 +49,7 @@ function getInitialTheme(): Theme {
 function applyThemeToDocument(theme: Theme) {
   const root = document.documentElement;
   root.classList.toggle("dark", theme === "dark");
-  root.dataset.theme = theme;
+  root.dataset["theme"] = theme;
   root.style.colorScheme = theme;
 }
 
@@ -143,12 +143,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       root.style.setProperty("--theme-origin-x", `${themeOrigin.x}px`);
       root.style.setProperty("--theme-origin-y", `${themeOrigin.y}px`);
       root.style.setProperty("--theme-reveal-radius", `${getRevealRadius(themeOrigin)}px`);
-      root.dataset.themeTransitioning = "true";
+      root.dataset["themeTransitioning"] = "true";
 
       const finish = () => {
         transitionActive.current = false;
         setIsTransitioning(false);
-        delete root.dataset.themeTransitioning;
+        delete root.dataset["themeTransitioning"];
         root.style.removeProperty("--theme-origin-x");
         root.style.removeProperty("--theme-origin-y");
         root.style.removeProperty("--theme-reveal-radius");

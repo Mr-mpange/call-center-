@@ -204,7 +204,7 @@ function callArtifactsFor(store, call, tenantId = 'workspace') {
     summarization,
     notes: Array.isArray(saved.notes) ? saved.notes : [],
     tasks: Array.isArray(saved.tasks) ? saved.tasks : [],
-    corrections: Array.isArray(saved.corrections) ? saved.corrections : [],
+    corrections: Array.isArray(saved.corrections) ? saved.corrections : (Array.isArray(saved.transcriptEdits) ? saved.transcriptEdits.map((edit) => ({ id: edit.id, segmentId: edit.segmentId, originalText: edit.originalText, correctedText: edit.text, author: edit.editor, createdAt: edit.editedAt })) : []),
     confirmedOutcome: saved.confirmedOutcome || call.outcome || 'Not established',
   };
 }
@@ -1282,7 +1282,9 @@ router.patch('/calls/:callId/transcript/:segmentId', maybeRequireAuth, (req, res
   if (!segment) return res.status(404).json({ error: 'Transcript segment not found' });
   if (!String(req.body?.text || '').trim()) return res.status(400).json({ error: 'text is required' });
   artifact.transcriptEdits = artifact.transcriptEdits || [];
-  artifact.transcriptEdits.push({ id: dashboardStore.id('edit'), segmentId: segment.id, originalText: segment.text, text: String(req.body.text).trim(), editedAt: now(), editor: req.userEmail || 'API user' });
+  const edit = { id: dashboardStore.id('edit'), segmentId: segment.id, originalText: segment.text, text: String(req.body.text).trim(), editedAt: now(), editor: req.userEmail || 'API user' };
+  artifact.transcriptEdits.push(edit);
+  artifact.corrections = [{ id: edit.id, segmentId: edit.segmentId, originalText: edit.originalText, correctedText: edit.text, author: edit.editor, createdAt: edit.editedAt }, ...(artifact.corrections || [])];
   segment.text = String(req.body.text).trim();
   audit(store, 'Corrected transcript', 'calls', req.params.callId);
   dashboardStore.write(store);
@@ -1568,7 +1570,11 @@ router.get('/usage', maybeRequireAuth, (_req, res) => {
   return res.json({ ok: true, data: { minutes: store.invoices[0]?.minutes || 0, sms: store.invoices[0]?.sms || 0, seats: store.invoices[0]?.seats || store.agents.length, byMonth: store.invoices.slice(0, 6).reverse() } });
 });
 
-router.get('/webhooks', maybeRequireAuth, (_req, res) => res.json({ ok: true, data: [], events: [] }));
+router.get('/webhooks', maybeRequireAuth, (req, res) => {
+  const store = dashboardStore.read(req.tenantId);
+  const events = Array.isArray(store.webhookEvents) ? store.webhookEvents : [];
+  return res.json({ ok: true, data: events, events });
+});
 
 function validateIvrFlow(flow) {
   if (!flow || typeof flow !== 'object' || Array.isArray(flow)) return 'flow must be an object';

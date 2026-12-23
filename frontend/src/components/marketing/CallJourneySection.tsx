@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Check } from "lucide-react";
+import { SectionWatermark } from "./SectionWatermark";
 
 type JourneyStep = {
   id: string;
@@ -204,8 +205,9 @@ export function CallJourneySection() {
     <section
       id="how-it-works"
       aria-labelledby="call-journey-heading"
-      className="mp-mkt-journey-section mp-mkt-grain"
+      className="mp-mkt-journey-section mp-mkt-grain mp-mkt-watermark-host"
     >
+      <SectionWatermark word="How it works" tone="dark" />
       <div className="mp-mkt-container">
         <div className="mp-mkt-journey-header">
           <div>

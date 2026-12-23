@@ -32,7 +32,7 @@ export interface Column<T> {
   id: string;
   header: string;
   cell: (row: T) => ReactNode;
-  sortValue?: ((row: T) => string | number) | undefined;
+  sortValue?: ((row: T) => string | number | boolean) | undefined;
   className?: string | undefined;
 }
 

@@ -40,7 +40,11 @@ const icons: Record<string, LucideIcon> = {
 };
 
 function IntegrationsPage() {
-  const { items: list, setItems: setList } = useApiCollection<Integration>("integrations", [], "integrations");
+  const { items: list, setItems: setList } = useApiCollection<Integration>(
+    "integrations",
+    [],
+    "integrations",
+  );
   const { items: webhookEvents } = useApiCollection<WebhookEvent>("webhooks", [], "events");
   const [code, setCode] = useState("all");
   const rows = webhookEvents.filter(
@@ -50,7 +54,12 @@ function IntegrationsPage() {
     setList((l) => l.map((x) => (x.id === id ? { ...x, ...patch } : x)));
 
   async function reconnect(i: Integration) {
-    try { await apiPost(`integrations/${i.id}/reconnect`); } catch (error) { toast.error(error instanceof Error ? error.message : "Integration was not reconnected"); return; }
+    try {
+      await apiPost(`integrations/${i.id}/reconnect`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Integration was not reconnected");
+      return;
+    }
     update(i.id, {
       status: "connected",
       lastSync: new Date().toISOString(),
@@ -59,7 +68,15 @@ function IntegrationsPage() {
     toast.success(`${i.name} reconnected`);
   }
   async function toggle(i: Integration, on: boolean) {
-    try { await apiPatch(`integrations/${i.id}`, { status: on ? "connected" : "disabled", detail: on ? "Enabled just now" : "Not enabled" }); } catch (error) { toast.error(error instanceof Error ? error.message : "Integration state was not saved"); return; }
+    try {
+      await apiPatch(`integrations/${i.id}`, {
+        status: on ? "connected" : "disabled",
+        detail: on ? "Enabled just now" : "Not enabled",
+      });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Integration state was not saved");
+      return;
+    }
     update(
       i.id,
       on
@@ -118,7 +135,9 @@ function IntegrationsPage() {
           <Button
             size="sm"
             variant="outline"
-            onClick={() => toast.info("Webhook retry is unavailable until a delivery worker is configured")}
+            onClick={() =>
+              toast.info("Webhook retry is unavailable until a delivery worker is configured")
+            }
           >
             <RefreshCw className="h-3.5 w-3.5" />
             Retry

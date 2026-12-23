@@ -20,11 +20,27 @@ export interface LocalRecordingMeta {
   createdAt: string;
 }
 
-interface StoredRecording extends LocalRecordingMeta { blob: Blob }
+interface StoredRecording extends LocalRecordingMeta {
+  blob: Blob;
+}
 
 export function saveLocalCallSession(_session: LocalCallSession) {}
-export function getLocalCallSession(_callId: string) { return null }
-export function getLocalCallHistory() { return [] }
-export function getLocalCallRecordingMeta(_callId: string): LocalRecordingMeta | null { return null }
-export async function saveLocalCallRecording(_recording: { callId: string; blob: Blob; durationSec: number }) { return null }
-export async function getLocalCallRecording(_callId: string): Promise<StoredRecording | null> { return null }
+export function getLocalCallSession(_callId: string) {
+  return null;
+}
+export function getLocalCallHistory() {
+  return [];
+}
+export function getLocalCallRecordingMeta(_callId: string): LocalRecordingMeta | null {
+  return null;
+}
+export async function saveLocalCallRecording(_recording: {
+  callId: string;
+  blob: Blob;
+  durationSec: number;
+}) {
+  return null;
+}
+export async function getLocalCallRecording(_callId: string): Promise<StoredRecording | null> {
+  return null;
+}

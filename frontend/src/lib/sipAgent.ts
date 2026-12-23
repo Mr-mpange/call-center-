@@ -88,7 +88,11 @@ export class SipAgent {
   private async connectOnce(identity: SipIdentity) {
     const generation = ++this.connectGeneration;
     if (this.user) {
-      try { await this.user.disconnect(); } catch { /* replace stale user */ }
+      try {
+        await this.user.disconnect();
+      } catch {
+        /* replace stale user */
+      }
       this.user = null;
     }
     const audio = this.remoteAudio || this.createAudioElement();
@@ -140,7 +144,8 @@ export class SipAgent {
             void this.user?.hangup().catch(() => undefined);
             return;
           }
-          void this.user?.answer()
+          void this.user
+            ?.answer()
             .then(() => {
               void this.remoteAudio?.play().catch(() => undefined);
             })
@@ -211,15 +216,29 @@ export class SipAgent {
   }
 
   async hangup() {
-    try { await this.user?.hangup(); } catch { /* already ended */ }
+    try {
+      await this.user?.hangup();
+    } catch {
+      /* already ended */
+    }
     this.registered = Boolean(this.user?.isConnected());
   }
 
-  mute() { this.user?.mute(); }
-  unmute() { this.user?.unmute(); }
-  async hold() { await this.user?.hold(); }
-  async unhold() { await this.user?.unhold(); }
-  async sendDTMF(tone: string) { await this.user?.sendDTMF(tone); }
+  mute() {
+    this.user?.mute();
+  }
+  unmute() {
+    this.user?.unmute();
+  }
+  async hold() {
+    await this.user?.hold();
+  }
+  async unhold() {
+    await this.user?.unhold();
+  }
+  async sendDTMF(tone: string) {
+    await this.user?.sendDTMF(tone);
+  }
 
   peerConnection(): RTCPeerConnection | null {
     const user = this.user as unknown as SessionAccess | null;
@@ -230,8 +249,13 @@ export class SipAgent {
     const peer = this.peerConnection();
     if (!peer) {
       return {
-        inboundBytes: 0, outboundBytes: 0, inboundPackets: 0, outboundPackets: 0,
-        connectionState: null, audioLevel: null, capturedAt: new Date().toISOString(),
+        inboundBytes: 0,
+        outboundBytes: 0,
+        inboundPackets: 0,
+        outboundPackets: 0,
+        connectionState: null,
+        audioLevel: null,
+        capturedAt: new Date().toISOString(),
       };
     }
     const report = await peer.getStats();
@@ -242,9 +266,13 @@ export class SipAgent {
     let audioLevel: number | null = null;
     report.forEach((stat) => {
       const value = stat as unknown as {
-        type: string; kind?: string; mediaType?: string;
-        bytesReceived?: number; bytesSent?: number;
-        packetsReceived?: number; packetsSent?: number;
+        type: string;
+        kind?: string;
+        mediaType?: string;
+        bytesReceived?: number;
+        bytesSent?: number;
+        packetsReceived?: number;
+        packetsSent?: number;
         audioLevel?: number;
       };
       if (value.type === "inbound-rtp" && (value.kind === "audio" || value.mediaType === "audio")) {
@@ -252,7 +280,10 @@ export class SipAgent {
         inboundPackets += Number(value.packetsReceived || 0);
         if (typeof value.audioLevel === "number") audioLevel = value.audioLevel;
       }
-      if (value.type === "outbound-rtp" && (value.kind === "audio" || value.mediaType === "audio")) {
+      if (
+        value.type === "outbound-rtp" &&
+        (value.kind === "audio" || value.mediaType === "audio")
+      ) {
         outboundBytes += Number(value.bytesSent || 0);
         outboundPackets += Number(value.packetsSent || 0);
       }
@@ -284,9 +315,21 @@ export class SipAgent {
     this.clearReconnect();
     this.connectGeneration += 1;
     this.registered = false;
-    try { await this.user?.hangup(); } catch { /* no active call */ }
-    try { await this.user?.unregister(); } catch { /* socket may be gone */ }
-    try { await this.user?.disconnect(); } catch { /* socket may be gone */ }
+    try {
+      await this.user?.hangup();
+    } catch {
+      /* no active call */
+    }
+    try {
+      await this.user?.unregister();
+    } catch {
+      /* socket may be gone */
+    }
+    try {
+      await this.user?.disconnect();
+    } catch {
+      /* socket may be gone */
+    }
     this.user = null;
     if (this.remoteAudio) {
       this.remoteAudio.srcObject = null;

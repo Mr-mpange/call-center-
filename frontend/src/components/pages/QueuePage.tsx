@@ -18,11 +18,17 @@ import { apiPatch, useApiCollection } from "@/lib/api";
 
 export function QueuePage() {
   const { items: queues, setItems: setQueues } = useApiCollection<Queue>("queues", [], "queues");
-  const { items: live } = useApiCollection("calls/live", [], "liveCalls");
+  const { items: live } = useApiCollection<import("@/lib/domain-types").LiveCall>(
+    "calls/live",
+    [],
+    "liveCalls",
+  );
   const [selId, setSelId] = useState<string | null>(null);
   const saved = queues.find((q) => q.id === selId) ?? queues[0];
   const [draft, setDraft] = useState<Queue | null>(null);
-  useEffect(() => { if (saved) setDraft(saved); }, [selId, queues]);
+  useEffect(() => {
+    if (saved) setDraft(saved);
+  }, [selId, queues]);
   const dirty = !!draft && !!saved && JSON.stringify(draft) !== JSON.stringify(saved);
   const slaErr = !draft || draft.slaTargetSec < 10 || draft.slaTargetSec > 900;
 
@@ -33,13 +39,30 @@ export function QueuePage() {
     if (next) setDraft(next);
   }
   async function save() {
-    try { await apiPatch(`queues/${draft.id}`, draft); } catch (error) { toast.error(error instanceof Error ? error.message : "Queue was not saved"); return; }
+    if (!draft) return;
+    try {
+      await apiPatch(`queues/${draft.id}`, draft);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Queue was not saved");
+      return;
+    }
     setQueues((qs) => qs.map((q) => (q.id === draft.id ? draft : q)));
     toast.success(`${draft.name} updated`);
   }
   const waiting = live.filter((c) => c.status === "ringing");
 
-  if (!saved || !draft) return <AppShell><PageHeader title="Call Queue" description="Waiting callers, priorities and routing rules." /><Panel title="Queues"><p className="text-sm text-muted-foreground">No queues configured.</p></Panel></AppShell>;
+  if (!saved || !draft)
+    return (
+      <AppShell>
+        <PageHeader
+          title="Call Queue"
+          description="Waiting callers, priorities and routing rules."
+        />
+        <Panel title="Queues">
+          <p className="text-sm text-muted-foreground">No queues configured.</p>
+        </Panel>
+      </AppShell>
+    );
 
   return (
     <AppShell>

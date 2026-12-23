@@ -17,5 +17,10 @@ export const Route = createFileRoute("/history")({
 
 function HistoryRoute() {
   // Keep the history list mounted behind the dynamic call-details sheet.
-  return <><HistoryPage /><Outlet /></>;
+  return (
+    <>
+      <HistoryPage />
+      <Outlet />
+    </>
+  );
 }

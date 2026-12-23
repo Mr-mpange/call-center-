@@ -12,7 +12,7 @@ export function AuthPage({ initialMode = "signin" }: { initialMode?: AuthMode } 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
-  const [visible, setVisible] = useState<Record<string, boolean>>({});
+  const [visible, setVisible] = useState<{ password?: boolean; confirm?: boolean }>({});
   const [message, setMessage] = useState("");
   const navigate = useNavigate();
   const isRegister = mode === "register";
@@ -52,7 +52,7 @@ export function AuthPage({ initialMode = "signin" }: { initialMode?: AuthMode } 
     }
   }
 
-  function togglePassword(field: string) {
+  function togglePassword(field: "password" | "confirm") {
     setVisible((current) => ({ ...current, [field]: !current[field] }));
   }
 
