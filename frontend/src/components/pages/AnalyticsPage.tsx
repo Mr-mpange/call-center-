@@ -1,19 +1,15 @@
 import { useState } from "react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Clock, Download, PhoneIncoming, PhoneMissed, Timer } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
 import { DataTable, type Column } from "@/components/DataTable";
 import { DateRangeFilter } from "@/components/DateRangeFilter";
-import { FOURTEEN_DAY_FILTER, dashboardDateParams, type DateFilterValue } from "@/components/date-range";
+import {
+  FOURTEEN_DAY_FILTER,
+  dashboardDateParams,
+  type DateFilterValue,
+} from "@/components/date-range";
 import { KpiCard, PageHeader, Panel, PrintButton } from "@/components/kit";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -29,23 +25,63 @@ const tooltipStyle = {
   fontSize: 12,
   color: "var(--popover-foreground)",
 };
-type Perf = { id: string; name: string; team: string; callsToday: number; avgHandle: number; csat: number; fcr: number; occupancy: number };
-type AnalyticsData = { totals: { calls: number; missed: number; resolved: number; abandoned: number }; answerRate: number; agentPerformance: Perf[]; byQueue: Array<{ id?: string; queue: string; calls: number; resolved: number; missed: number }>; volume: Array<{ hour: string; inbound: number; outbound: number; missed: number }> };
-const emptyAnalytics: AnalyticsData = { totals: { calls: 0, missed: 0, resolved: 0, abandoned: 0 }, answerRate: 0, agentPerformance: [], byQueue: [], volume: [] };
+type Perf = {
+  id: string;
+  name: string;
+  team: string;
+  callsToday: number;
+  avgHandle: number;
+  csat: number;
+  fcr: number;
+  occupancy: number;
+};
+type AnalyticsData = {
+  totals: { calls: number; missed: number; resolved: number; abandoned: number };
+  answerRate: number;
+  agentPerformance: Perf[];
+  byQueue: Array<{ id?: string; queue: string; calls: number; resolved: number; missed: number }>;
+  volume: Array<{ hour: string; inbound: number; outbound: number; missed: number }>;
+};
+const emptyAnalytics: AnalyticsData = {
+  totals: { calls: 0, missed: 0, resolved: 0, abandoned: 0 },
+  answerRate: 0,
+  agentPerformance: [],
+  byQueue: [],
+  volume: [],
+};
 
 export function AnalyticsPage() {
   const [dateFilter, setDateFilter] = useState<DateFilterValue>(FOURTEEN_DAY_FILTER);
-  const { value: analytics } = useApiResource<AnalyticsData>(`analytics?${dashboardDateParams(dateFilter)}`, emptyAnalytics);
+  const { value: analytics } = useApiResource<AnalyticsData>(
+    `analytics?${dashboardDateParams(dateFilter)}`,
+    emptyAnalytics,
+  );
   const handled = analytics.totals.calls;
   const missed = analytics.totals.missed;
   const avgSla = analytics.answerRate;
-  const avgAht = analytics.agentPerformance.length ? Math.round(analytics.agentPerformance.reduce((sum, agent) => sum + agent.avgHandle, 0) / analytics.agentPerformance.length) : 0;
+  const avgAht = analytics.agentPerformance.length
+    ? Math.round(
+        analytics.agentPerformance.reduce((sum, agent) => sum + agent.avgHandle, 0) /
+          analytics.agentPerformance.length,
+      )
+    : 0;
   const exportReport = () => {
     if (!analytics.totals.calls) {
       toast.info("There is no data in the selected range to export.");
       return;
     }
-    downloadText("analytics.csv", toCsv(["Metric", "Value"], [["Calls", handled], ["Missed", missed], ["Answer rate", `${analytics.answerRate}%`], ["Average handle seconds", avgAht]]));
+    downloadText(
+      "analytics.csv",
+      toCsv(
+        ["Metric", "Value"],
+        [
+          ["Calls", handled],
+          ["Missed", missed],
+          ["Answer rate", `${analytics.answerRate}%`],
+          ["Average handle seconds", avgAht],
+        ],
+      ),
+    );
   };
 
   const columns: Column<Perf>[] = [
@@ -119,11 +155,7 @@ export function AnalyticsPage() {
               <DateRangeFilter value={dateFilter} onChange={setDateFilter} />
             </span>
             <PrintButton label="Print report" className="w-full sm:w-auto" />
-            <Button
-              variant="outline"
-              onClick={exportReport}
-              className="w-full sm:w-auto"
-            >
+            <Button variant="outline" onClick={exportReport} className="w-full sm:w-auto">
               <Download className="h-4 w-4" />
               Export
             </Button>
@@ -142,18 +174,8 @@ export function AnalyticsPage() {
           icon={PhoneMissed}
           goodWhen="down"
         />
-        <KpiCard
-          label="Answered on time"
-          value={`${avgSla}%`}
-          icon={Clock}
-          hint="target 85%"
-        />
-        <KpiCard
-          label="Avg handle time"
-          value={fmtDuration(avgAht)}
-          icon={Timer}
-          goodWhen="down"
-        />
+        <KpiCard label="Answered on time" value={`${avgSla}%`} icon={Clock} hint="target 85%" />
+        <KpiCard label="Avg handle time" value={fmtDuration(avgAht)} icon={Timer} goodWhen="down" />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
@@ -172,7 +194,11 @@ export function AnalyticsPage() {
             </ResponsiveContainer>
           </div>
         </Panel>
-        <Panel title="Caller language"><p className="text-sm text-muted-foreground">Language analytics are unavailable until calls include language metadata.</p></Panel>
+        <Panel title="Caller language">
+          <p className="text-sm text-muted-foreground">
+            Language analytics are unavailable until calls include language metadata.
+          </p>
+        </Panel>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -213,7 +239,7 @@ export function AnalyticsPage() {
 
       <DataTable
         label="Agent performance"
-            rows={analytics.agentPerformance}
+        rows={analytics.agentPerformance}
         columns={columns}
         rowKey={(a) => a.id}
         searchText={(a) => `${a.name} ${a.team}`}

@@ -36,7 +36,9 @@ export function FilterSelect({
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
-        {includeAll && <SelectItem value="all">{allLabel ?? `All ${label.toLowerCase()}`}</SelectItem>}
+        {includeAll && (
+          <SelectItem value="all">{allLabel ?? `All ${label.toLowerCase()}`}</SelectItem>
+        )}
         {options.map((o) => (
           <SelectItem key={o} value={o} className="capitalize">
             {o}

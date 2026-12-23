@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 
-const configuredBase = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, "");
+const configuredBase = (import.meta.env["VITE_API_BASE_URL"] as string | undefined)?.replace(
+  /\/$/,
+  "",
+);
 // Use the IPv4 loopback explicitly in local development. On macOS, `localhost`
 // may resolve to an unrelated IPv6 listener on port 3000 before this API.
 const defaultBase = import.meta.env.DEV ? "http://127.0.0.1:3000/api" : "/api";
@@ -24,36 +27,73 @@ async function request<T>(path: string, init?: RequestInit, timeoutMs = 15_000):
   const signal = init?.signal ?? controller.signal;
   let response: Response;
   try {
-    response = await fetch(`${API_BASE_URL}/${path.replace(/^\//, "")}`, { ...init, headers, signal });
+    response = await fetch(`${API_BASE_URL}/${path.replace(/^\//, "")}`, {
+      ...init,
+      headers,
+      signal,
+    });
   } catch (cause) {
-    if (cause instanceof DOMException && cause.name === "AbortError") throw new Error("Request timed out or was cancelled");
+    if (cause instanceof DOMException && cause.name === "AbortError")
+      throw new Error("Request timed out or was cancelled");
     throw new Error(cause instanceof Error ? cause.message : "Network request failed");
   } finally {
     window.clearTimeout(timeout);
   }
   const text = await response.text();
   let payload: ApiEnvelope<T> | T = {} as ApiEnvelope<T>;
-  try { payload = text ? JSON.parse(text) : ({} as ApiEnvelope<T>); } catch { payload = text as T; }
+  try {
+    payload = text ? JSON.parse(text) : ({} as ApiEnvelope<T>);
+  } catch {
+    payload = text as T;
+  }
   if (!response.ok) {
-    const message = typeof payload === "object" && payload && "error" in payload ? String((payload as { error: unknown }).error) : `Request failed (${response.status})`;
+    const message =
+      typeof payload === "object" && payload && "error" in payload
+        ? String((payload as { error: unknown }).error)
+        : `Request failed (${response.status})`;
     throw new Error(message);
   }
   return payload as T;
 }
 
-export function apiGet<T>(path: string) { return request<T>(path); }
-export function apiPost<T>(path: string, body?: unknown) { return request<T>(path, { method: "POST", body: body === undefined ? undefined : JSON.stringify(body) }); }
+export function apiGet<T>(path: string) {
+  return request<T>(path);
+}
+export function apiPost<T>(path: string, body?: unknown) {
+  return request<T>(
+    path,
+    body === undefined ? { method: "POST" } : { method: "POST", body: JSON.stringify(body) },
+  );
+}
 export function apiPostAudio<T>(path: string, file: File, languageHint: string) {
   const query = new URLSearchParams({ languageHint });
-  return request<T>(`${path}?${query.toString()}`, { method: "POST", body: file, headers: { "Content-Type": file.type || "application/octet-stream", "X-Audio-Filename": file.name } }, 120_000);
+  return request<T>(
+    `${path}?${query.toString()}`,
+    {
+      method: "POST",
+      body: file,
+      headers: {
+        "Content-Type": file.type || "application/octet-stream",
+        "X-Audio-Filename": file.name,
+      },
+    },
+    120_000,
+  );
 }
-export function apiPatch<T>(path: string, body: unknown) { return request<T>(path, { method: "PATCH", body: JSON.stringify(body) }); }
-export function apiPut<T>(path: string, body: unknown) { return request<T>(path, { method: "PUT", body: JSON.stringify(body) }); }
-export function apiDelete<T>(path: string) { return request<T>(path, { method: "DELETE" }); }
+export function apiPatch<T>(path: string, body: unknown) {
+  return request<T>(path, { method: "PATCH", body: JSON.stringify(body) });
+}
+export function apiPut<T>(path: string, body: unknown) {
+  return request<T>(path, { method: "PUT", body: JSON.stringify(body) });
+}
+export function apiDelete<T>(path: string) {
+  return request<T>(path, { method: "DELETE" });
+}
 
 export function extractData<T>(payload: ApiEnvelope<T> | T, key?: string, fallback?: T): T {
   if (payload && typeof payload === "object") {
-    if ("data" in payload && (payload as ApiEnvelope<T>).data !== undefined) return (payload as ApiEnvelope<T>).data as T;
+    if ("data" in payload && (payload as ApiEnvelope<T>).data !== undefined)
+      return (payload as ApiEnvelope<T>).data as T;
     if (key && key in payload) return (payload as ApiEnvelope<T>)[key] as T;
   }
   return (payload as T) ?? (fallback as T);
@@ -82,7 +122,9 @@ export function useApiCollection<T>(path: string, _fallback: T[], key?: string, 
       setLoading(false);
     }
   }, [enabled, key, path]);
-  useEffect(() => { void reload(); }, [reload]);
+  useEffect(() => {
+    void reload();
+  }, [reload]);
   return { items, setItems, loading, error, reload };
 }
 
@@ -102,6 +144,8 @@ export function useApiResource<T>(path: string, fallback: T) {
       setLoading(false);
     }
   }, [fallback, path]);
-  useEffect(() => { void reload(); }, [reload]);
+  useEffect(() => {
+    void reload();
+  }, [reload]);
   return { value, setValue, loading, error, reload };
 }

@@ -7,7 +7,7 @@ const connectButton = document.querySelector<HTMLButtonElement>("#connect")!;
 const echoButton = document.querySelector<HTMLButtonElement>("#echo")!;
 const hangupButton = document.querySelector<HTMLButtonElement>("#hangup")!;
 const remoteAudio = document.querySelector<HTMLAudioElement>("#remote-audio")!;
-let user: SimpleUser | null = null;
+let user: InstanceType<typeof SimpleUser> | null = null;
 
 function setStatus(message: string) {
   status.textContent = message;

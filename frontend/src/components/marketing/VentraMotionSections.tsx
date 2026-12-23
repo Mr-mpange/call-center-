@@ -67,7 +67,7 @@ export function SplitLetterMorph({
           className="mp-mkt-morph-layer mp-mkt-morph-layer--out"
           aria-hidden="true"
         >
-          {Array.from(prevPhrase).map((ch, idx) => (
+          {Array.from(prevPhrase ?? "").map((ch, idx) => (
             <span
               key={idx}
               className="mp-mkt-morph-char mp-mkt-morph-char--out"

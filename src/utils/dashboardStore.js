@@ -48,7 +48,7 @@ function seedStore() {
     updatedAt: new Date().toISOString(),
     agents: [], liveCalls: [], history: [], contacts: [], queues: [], callbacks: [],
     voicemails: [], tickets: [], support: [], feedback: [], campaigns: [], integrations: [],
-    phoneNumbers: [], invoices: [], auditLog: [], helpArticles: [], faqs: [], users: [],
+    phoneNumbers: [], invoices: [], auditLog: [], helpArticles: [], faqs: [], users: [], webhookEvents: [],
     settings: {
       company: { name: '', timezone: 'Africa/Dar_es_Salaam', defaultLanguage: 'English' },
       queues: [], privacy: { recordingConsent: false, retentionDays: 0 },
@@ -69,6 +69,7 @@ function mergeStore(seed, parsed) {
   return {
     ...seed,
     ...source,
+    webhookEvents: Array.isArray(source.webhookEvents) ? source.webhookEvents : seed.webhookEvents,
     version: 3,
     rolePermissions: savedRolePermissions,
     settings: {
@@ -943,6 +944,39 @@ function recordInboundMediaEvidence(tenantId, sessionId, evidence = {}, markConn
   return getInboundVoiceSession(id, sessionId);
 }
 
+function findTenantIdByNumber(number) {
+  const needle = String(number || '').replace(/[^\d+]/g, '');
+  if (!needle) return null;
+  for (const tenant of listTenants()) {
+    const store = read(tenant.id);
+    const phones = [
+      ...(store.phoneNumbers || []).map((item) => item.number || item.name || item.phone),
+      store.settings?.company?.phone,
+    ].map((value) => String(value || '').replace(/[^\d+]/g, ''));
+    if (phones.includes(needle)) return tenant.id;
+    const business = findVoiceBusinessByNumber(needle);
+    if (business?.tenantId) return business.tenantId;
+  }
+  return null;
+}
+
+function recordWebhookEvent(tenantId, event) {
+  if (!tenantId) return null;
+  const store = read(tenantId);
+  const record = {
+    id: id('webhook'),
+    event: String(event.event || 'webhook'),
+    endpoint: String(event.endpoint || ''),
+    code: Number(event.code) || 200,
+    ms: Number(event.ms) || 0,
+    at: event.at || new Date().toISOString(),
+    detail: event.detail || '',
+  };
+  store.webhookEvents = [record, ...(Array.isArray(store.webhookEvents) ? store.webhookEvents : [])].slice(0, 200);
+  write(store, tenantId);
+  return record;
+}
+
 function rememberGatewayEvent(eventKey, ttlMs = 10 * 60_000) {
   const key = String(eventKey || '').trim();
   if (!key) return false;
@@ -1041,7 +1075,7 @@ module.exports = {
   findInboundVoiceSessionByChannel, findRecentInboundVoiceSession, attachInboundVoiceGateway, recordInboundMediaEvidence,
   findInboundVoiceSessionAnyTenant, findInboundVoiceSessionByChannelAnyTenant,
   findInboundVoiceSessionByAgentChannelAnyTenant, findInboundVoiceSessionByBridgeAnyTenant,
-  rememberGatewayEvent,
+  rememberGatewayEvent, recordWebhookEvent, findTenantIdByNumber,
   getSipAgentIdentityByUser, getSipAgentIdentityByUsername, upsertSipAgentIdentity, listSipAgentIdentities,
   revokeSipAgentIdentity, revokeExpiredSipAgentIdentities,
   listVoiceBusinesses, getVoiceBusiness, findVoiceBusinessByNumber, upsertVoiceBusiness, deleteVoiceBusiness,

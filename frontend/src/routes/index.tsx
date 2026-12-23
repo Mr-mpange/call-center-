@@ -106,7 +106,9 @@ function Overview() {
   const phone = usePhone();
   useEffect(() => {
     try {
-      const user = JSON.parse(window.localStorage.getItem("mpange.auth.user") ?? "null") as { role?: string } | null;
+      const user = JSON.parse(window.localStorage.getItem("mpange.auth.user") ?? "null") as {
+        role?: string;
+      } | null;
       setCanViewIntegrations(user?.role === "Org Admin" || user?.role === "Platform Admin");
     } catch {
       setCanViewIntegrations(false);
@@ -416,7 +418,7 @@ function Overview() {
                   </span>
                   {label}
                 </span>
-                <span className="font-display text-xl font-semibold">{count(status)}</span>
+                <span className="font-display text-xl font-semibold">{count(status ?? "")}</span>
               </div>
             ))}
           </div>

@@ -12,7 +12,7 @@ export interface Agent {
   callsToday: number;
   avgHandle: number;
   languages: string[];
-  voicemail?: string;
+  voicemail?: string | undefined;
 }
 export interface LiveCall {
   id: string;
@@ -165,6 +165,7 @@ export interface Invoice {
   seats: number;
   amount: number;
   status: "paid" | "due" | "overdue";
+  currency?: string;
 }
 export interface AuditEntry {
   id: string;

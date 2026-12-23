@@ -1,6 +1,7 @@
 const express = require('express');
 const axios = require('axios');
 const crypto = require('crypto');
+const dashboardStore = require('../utils/dashboardStore');
 
 const router = express.Router();
 
@@ -107,6 +108,8 @@ router.post('/webhook', async (req, res) => {
 
     const event = req.body || {};
     console.log('[WhatsApp][Webhook] accepted', { requestId: req.requestId, eventKeys: Object.keys(event) });
+    const tenantId = dashboardStore.findTenantIdByNumber(event.to || event.destination || '');
+    if (tenantId) dashboardStore.recordWebhookEvent(tenantId, { event: 'whatsapp.inbound', endpoint: '/whatsapp/webhook', code: 202, ms: 0, detail: event.from || '' });
     return res.status(202).json({ ok: true, accepted: true, requestId: req.requestId });
   } catch (err) {
     console.error('[WhatsApp][Webhook] error', err.message);

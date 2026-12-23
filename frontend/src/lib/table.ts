@@ -15,7 +15,14 @@ export function paginate<T>(rows: T[], page: number, size: number): PageResult<T
   const current = Math.min(Math.max(1, Math.floor(page)), pageCount);
   const start = (current - 1) * safeSize;
   const items = rows.slice(start, start + safeSize);
-  return { items, page: current, pageCount, total, from: total ? start + 1 : 0, to: start + items.length };
+  return {
+    items,
+    page: current,
+    pageCount,
+    total,
+    from: total ? start + 1 : 0,
+    to: start + items.length,
+  };
 }
 
 /** Page numbers to show in a pager, with "…" for skipped ranges. */

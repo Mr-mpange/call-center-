@@ -163,13 +163,18 @@ function RootComponent() {
       return;
     }
     let storedUser: { role?: string } | null = null;
-    try { storedUser = JSON.parse(window.localStorage.getItem("mpange.auth.user") ?? "null"); } catch { storedUser = null; }
+    try {
+      storedUser = JSON.parse(window.localStorage.getItem("mpange.auth.user") ?? "null");
+    } catch {
+      storedUser = null;
+    }
     const role = String(storedUser?.role ?? "");
-    const wrongConsole = role === "Platform Admin"
-      ? !pathname.startsWith("/platform")
-      : role === "Org Admin"
-        ? pathname.startsWith("/platform")
-        : pathname.startsWith("/admin") || pathname.startsWith("/platform");
+    const wrongConsole =
+      role === "Platform Admin"
+        ? !pathname.startsWith("/platform")
+        : role === "Org Admin"
+          ? pathname.startsWith("/platform")
+          : pathname.startsWith("/admin") || pathname.startsWith("/platform");
     if (wrongConsole && role) {
       void navigate({ to: landingPathForRole(role), replace: true });
       return;

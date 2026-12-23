@@ -5,7 +5,9 @@ export function fmtDuration(seconds: number): string {
 
 export function fmtTime(value: string): string {
   const date = new Date(value);
-  return Number.isFinite(date.getTime()) ? date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "—";
+  return Number.isFinite(date.getTime())
+    ? date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    : "—";
 }
 
 export function fmtTzs(amount: number): string {

@@ -33,11 +33,24 @@ export function LiveCalls() {
   );
   const call = live.find((c) => c.id === sel) ?? live[0];
   const phone = usePhone();
-  if (!call) return <AppShell><PageHeader title="Live Calls" description="Active and ringing calls across all queues." /><Panel title="Active calls"><p className="text-sm text-muted-foreground">No active calls.</p></Panel></AppShell>;
+  if (!call)
+    return (
+      <AppShell>
+        <PageHeader title="Live Calls" description="Active and ringing calls across all queues." />
+        <Panel title="Active calls">
+          <p className="text-sm text-muted-foreground">No active calls.</p>
+        </Panel>
+      </AppShell>
+    );
   const contact = contacts.find((item) => {
     const callDigits = call.phone.replace(/\D/g, "");
     const contactDigits = item.phone.replace(/\D/g, "");
-    return callDigits === contactDigits || (callDigits.length >= 9 && contactDigits.length >= 9 && callDigits.slice(-9) === contactDigits.slice(-9));
+    return (
+      callDigits === contactDigits ||
+      (callDigits.length >= 9 &&
+        contactDigits.length >= 9 &&
+        callDigits.slice(-9) === contactDigits.slice(-9))
+    );
   });
   const customerName = contact?.name || call.caller;
 
@@ -95,11 +108,18 @@ export function LiveCalls() {
                     )}
                   </span>
                   <span className="min-w-0">
-                    <span className="block truncate text-sm font-medium">{contacts.find((item) => {
-                      const callDigits = c.phone.replace(/\D/g, "");
-                      const contactDigits = item.phone.replace(/\D/g, "");
-                      return callDigits === contactDigits || (callDigits.length >= 9 && contactDigits.length >= 9 && callDigits.slice(-9) === contactDigits.slice(-9));
-                    })?.name || c.caller}</span>
+                    <span className="block truncate text-sm font-medium">
+                      {contacts.find((item) => {
+                        const callDigits = c.phone.replace(/\D/g, "");
+                        const contactDigits = item.phone.replace(/\D/g, "");
+                        return (
+                          callDigits === contactDigits ||
+                          (callDigits.length >= 9 &&
+                            contactDigits.length >= 9 &&
+                            callDigits.slice(-9) === contactDigits.slice(-9))
+                        );
+                      })?.name || c.caller}
+                    </span>
                     <span className="block truncate text-xs text-muted-foreground">
                       {c.queue} · {c.agentId ?? "Unassigned"}
                     </span>
@@ -140,9 +160,7 @@ export function LiveCalls() {
               ))}
             </dl>
             <div className="surface-recessed rounded-xl p-3 text-sm">
-              <p className="text-xs font-medium text-accent-foreground">
-                AI-detected intent
-              </p>
+              <p className="text-xs font-medium text-accent-foreground">AI-detected intent</p>
               <p className="mt-0.5">{call.intent}</p>
             </div>
             <div>

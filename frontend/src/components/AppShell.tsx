@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   Phone,
@@ -34,7 +41,6 @@ import {
   type NavigationRole,
 } from "@/lib/navigation";
 
-
 const navigationRoleLabels: Record<NavigationRole, string> = {
   agent: "Agent",
   supervisor: "Supervisor",
@@ -54,7 +60,16 @@ type Account = {
 
 function readAccount(): Account {
   if (typeof window === "undefined") return { name: "", role: "Agent" };
-  try { return JSON.parse(window.localStorage.getItem("mpange.auth.user") ?? "null") ?? { name: "", role: "Agent" }; } catch { return { name: "", role: "Agent" }; }
+  try {
+    return (
+      JSON.parse(window.localStorage.getItem("mpange.auth.user") ?? "null") ?? {
+        name: "",
+        role: "Agent",
+      }
+    );
+  } catch {
+    return { name: "", role: "Agent" };
+  }
 }
 
 function navigationRoleForAccount(role: string): Extract<NavigationRole, "agent" | "supervisor"> {
@@ -66,7 +81,13 @@ function signOut(navigate: ReturnType<typeof useNavigate>) {
   navigate({ to: "/login" });
 }
 
-function LogoutSlider({ collapsed = false, menuItem = false }: { collapsed?: boolean; menuItem?: boolean }) {
+function LogoutSlider({
+  collapsed = false,
+  menuItem = false,
+}: {
+  collapsed?: boolean;
+  menuItem?: boolean;
+}) {
   const navigate = useNavigate();
   const sliderRef = useRef<HTMLButtonElement>(null);
   const pointerId = useRef<number | null>(null);
@@ -108,7 +129,11 @@ function LogoutSlider({ collapsed = false, menuItem = false }: { collapsed?: boo
     const nextProgress = moveTo(event.clientX);
     pointerId.current = null;
     setDragging(false);
-    try { event.currentTarget.releasePointerCapture(event.pointerId); } catch { /* pointer already released */ }
+    try {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    } catch {
+      /* pointer already released */
+    }
     if (nextProgress >= 0.86) {
       signOut(navigate);
     } else {
@@ -192,12 +217,14 @@ function Logo({ collapsed = false }: { collapsed?: boolean }) {
       <div className="grid h-9 w-9 place-items-center rounded-lg bg-sidebar-primary font-display text-base font-bold text-sidebar-primary-foreground">
         M
       </div>
-      {!collapsed && <div className="leading-tight">
-        <p className="font-display text-sm font-semibold tracking-wide text-sidebar-accent-foreground">
-          MPANGE
-        </p>
-        <p className="text-[11px] text-sidebar-foreground">AI Call Center</p>
-      </div>}
+      {!collapsed && (
+        <div className="leading-tight">
+          <p className="font-display text-sm font-semibold tracking-wide text-sidebar-accent-foreground">
+            MPANGE
+          </p>
+          <p className="text-[11px] text-sidebar-foreground">AI Call Center</p>
+        </div>
+      )}
     </div>
   );
 }
@@ -214,7 +241,11 @@ function RoleNavigation({
   ariaLabel: string;
 }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const { items: permissions } = useApiCollection<ConfiguredPermission>("role-permissions", [], "rolePermissions");
+  const { items: permissions } = useApiCollection<ConfiguredPermission>(
+    "role-permissions",
+    [],
+    "rolePermissions",
+  );
   const groups = getNavigation(role, permissions);
   const [hydrated, setHydrated] = useState(false);
   useEffect(() => setHydrated(true), []);
@@ -229,59 +260,69 @@ function RoleNavigation({
       aria-label={ariaLabel}
       className={cn("min-h-0 flex-1 space-y-5 overflow-y-auto py-4", collapsed ? "px-2" : "px-3")}
     >
-      {groups.map((group) => (
+      {groups.map((group) =>
         (() => {
           const hasActiveItem = group.items.some((item) => item.id === activeItem?.id);
           const groupCollapsed = collapsedGroups[group.title] === true && !hasActiveItem;
-          return <div key={group.title}>
-          {!collapsed && (
-            <button
-              type="button"
-              className="flex w-full items-center justify-between px-3 pb-1.5 text-left text-[10px] font-semibold uppercase tracking-[0.14em] text-sidebar-foreground/60 hover:text-sidebar-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
-              aria-expanded={!groupCollapsed}
-              onClick={() => setCollapsedGroups((current) => ({ ...current, [group.title]: current[group.title] !== true }))}
-            >
-              {group.title}
-              <ChevronDown className={cn("h-3 w-3 transition-transform", groupCollapsed && "-rotate-90")} aria-hidden />
-            </button>
-          )}
-          <div className={cn("space-y-0.5", !collapsed && groupCollapsed && "hidden")}>
-            {group.items.map(({ to, label, icon: Icon, id }) => {
-              const isCurrent = activeItem?.id === id;
-              return (
-              <Link
-                key={id}
-                to={to as any}
-                onClick={onNavigate}
-                title={collapsed ? label : undefined}
-                activeOptions={{ exact: true }}
-                // TanStack Router adds active-link attributes from its client
-                // location before hydration completes on SSR navigations.
-                suppressHydrationWarning
-                data-current={isCurrent ? "true" : "false"}
-                className={cn(
-                  "soft-nav-item group relative min-h-10 items-center gap-3 rounded-xl py-2 text-sm text-sidebar-foreground transition-colors hover:text-sidebar-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
-                  collapsed
-                    ? "flex justify-center px-2"
-                    : "grid grid-cols-[1.25rem_minmax(0,1fr)] px-3",
-                  isCurrent && "font-medium text-sidebar-accent-foreground",
-                )}
-              >
-                <Icon
-                  className={cn(
-                    "h-4 w-4 shrink-0 justify-self-center",
-                    isCurrent && "text-sidebar-primary",
-                  )}
-                  aria-hidden
-                />
-                {!collapsed && label}
-              </Link>
-              );
-            })}
-          </div>
-          </div>;
-        })()
-      ))}
+          return (
+            <div key={group.title}>
+              {!collapsed && (
+                <button
+                  type="button"
+                  className="flex w-full items-center justify-between px-3 pb-1.5 text-left text-[10px] font-semibold uppercase tracking-[0.14em] text-sidebar-foreground/60 hover:text-sidebar-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+                  aria-expanded={!groupCollapsed}
+                  onClick={() =>
+                    setCollapsedGroups((current) => ({
+                      ...current,
+                      [group.title]: current[group.title] !== true,
+                    }))
+                  }
+                >
+                  {group.title}
+                  <ChevronDown
+                    className={cn("h-3 w-3 transition-transform", groupCollapsed && "-rotate-90")}
+                    aria-hidden
+                  />
+                </button>
+              )}
+              <div className={cn("space-y-0.5", !collapsed && groupCollapsed && "hidden")}>
+                {group.items.map(({ to, label, icon: Icon, id }) => {
+                  const isCurrent = activeItem?.id === id;
+                  return (
+                    <Link
+                      key={id}
+                      to={to as "/"}
+                      onClick={onNavigate}
+                      title={collapsed ? label : undefined}
+                      activeOptions={{ exact: true }}
+                      // TanStack Router adds active-link attributes from its client
+                      // location before hydration completes on SSR navigations.
+                      suppressHydrationWarning
+                      data-current={isCurrent ? "true" : "false"}
+                      className={cn(
+                        "soft-nav-item group relative min-h-10 items-center gap-3 rounded-xl py-2 text-sm text-sidebar-foreground transition-colors hover:text-sidebar-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
+                        collapsed
+                          ? "flex justify-center px-2"
+                          : "grid grid-cols-[1.25rem_minmax(0,1fr)] px-3",
+                        isCurrent && "font-medium text-sidebar-accent-foreground",
+                      )}
+                    >
+                      <Icon
+                        className={cn(
+                          "h-4 w-4 shrink-0 justify-self-center",
+                          isCurrent && "text-sidebar-primary",
+                        )}
+                        aria-hidden
+                      />
+                      {!collapsed && label}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })(),
+      )}
     </nav>
   );
 }
@@ -325,11 +366,7 @@ function MobileNavigationMenu({ role, ariaLabel }: { role: NavigationRole; ariaL
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <RoleNavigation
-              role={role}
-              ariaLabel={ariaLabel}
-              onNavigate={() => setOpen(false)}
-            />
+            <RoleNavigation role={role} ariaLabel={ariaLabel} onNavigate={() => setOpen(false)} />
           </aside>
         </div>
       )}
@@ -360,7 +397,8 @@ function PhoneStatusButton() {
 export function AppShell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [navigationRole, setNavigationRole] = useState<Extract<NavigationRole, "agent" | "supervisor">>("agent");
+  const [navigationRole, setNavigationRole] =
+    useState<Extract<NavigationRole, "agent" | "supervisor">>("agent");
   const [account, setAccount] = useState<Account>({ name: "", role: "Agent" });
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
@@ -383,12 +421,20 @@ export function AppShell({ children }: { children: ReactNode }) {
           sidebarCollapsed ? "w-[72px]" : "w-60",
         )}
       >
-        <div className={cn("flex items-center border-b border-sidebar-border py-4", sidebarCollapsed ? "justify-center px-2" : "justify-between px-5")}>
+        <div
+          className={cn(
+            "flex items-center border-b border-sidebar-border py-4",
+            sidebarCollapsed ? "justify-center px-2" : "justify-between px-5",
+          )}
+        >
           <Logo collapsed={sidebarCollapsed} />
           <button
             type="button"
             onClick={() => setSidebarCollapsed((value) => !value)}
-            className={cn("soft-icon h-8 w-8 text-sidebar-foreground", sidebarCollapsed && "hidden")}
+            className={cn(
+              "soft-icon h-8 w-8 text-sidebar-foreground",
+              sidebarCollapsed && "hidden",
+            )}
             aria-label="Collapse sidebar"
           >
             <Menu className="h-4 w-4" />
@@ -399,16 +445,30 @@ export function AppShell({ children }: { children: ReactNode }) {
           ariaLabel={`${navigationRoleLabels[navigationRole]} navigation`}
           collapsed={sidebarCollapsed}
         />
-        <div className={cn("surface-recessed m-3 rounded-[18px] text-[11px] text-sidebar-foreground", sidebarCollapsed ? "grid place-items-center p-2" : "p-2.5")}>
-          {!sidebarCollapsed && <>
-            <p className="font-medium text-sidebar-accent-foreground">
-              MPANGE TECHNOLOGY SOLUTION Ltd
-            </p>
-            <p className="mt-0.5">Enterprise plan · 42 seats</p>
-          </>}
-          {sidebarCollapsed && <button type="button" className="soft-icon h-8 w-8" onClick={() => setSidebarCollapsed(false)} aria-label="Expand sidebar">
-            <Menu className="h-4 w-4" />
-          </button>}
+        <div
+          className={cn(
+            "surface-recessed m-3 rounded-[18px] text-[11px] text-sidebar-foreground",
+            sidebarCollapsed ? "grid place-items-center p-2" : "p-2.5",
+          )}
+        >
+          {!sidebarCollapsed && (
+            <>
+              <p className="font-medium text-sidebar-accent-foreground">
+                MPANGE TECHNOLOGY SOLUTION Ltd
+              </p>
+              <p className="mt-0.5">Enterprise plan · 42 seats</p>
+            </>
+          )}
+          {sidebarCollapsed && (
+            <button
+              type="button"
+              className="soft-icon h-8 w-8"
+              onClick={() => setSidebarCollapsed(false)}
+              aria-label="Expand sidebar"
+            >
+              <Menu className="h-4 w-4" />
+            </button>
+          )}
         </div>
       </aside>
 
@@ -495,11 +555,18 @@ export function AppShell({ children }: { children: ReactNode }) {
                 aria-label="Account menu"
               >
                 <span className="soft-icon h-8 w-8 text-xs font-semibold text-accent-foreground">
-                  {String(account.name || "User").split(/\s+/).map((part: string) => part[0]).join("").slice(0, 2).toUpperCase()}
+                  {String(account.name || "User")
+                    .split(/\s+/)
+                    .map((part: string) => part[0])
+                    .join("")
+                    .slice(0, 2)
+                    .toUpperCase()}
                 </span>
                 <span className="hidden text-left text-xs leading-tight sm:block">
                   <span className="block font-medium">{account.name || "User"}</span>
-                  <span className="text-muted-foreground">{navigationRoleLabels[navigationRole]}</span>
+                  <span className="text-muted-foreground">
+                    {navigationRoleLabels[navigationRole]}
+                  </span>
                 </span>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
@@ -621,7 +688,8 @@ export function SuperAdminShell({ children }: { children: ReactNode }) {
         )}
       >
         <Link
-          to={"/platform/dashboard" as any}
+          to="/platform/$section"
+          params={{ section: "dashboard" }}
           aria-label="Platform overview"
           className={cn(
             "flex min-h-[73px] items-center border-b border-sidebar-border py-4",
@@ -648,17 +716,23 @@ export function SuperAdminShell({ children }: { children: ReactNode }) {
             </>
           )}
         </div>
-        <RoleNavigation role="platform-admin" ariaLabel="Platform administration" collapsed={collapsed} />
-        {collapsed && <div className="m-3 grid gap-2">
-          <button
-            type="button"
-            onClick={toggleSidebar}
-            className="soft-icon h-9 w-9 self-center text-sidebar-foreground hover:text-sidebar-accent-foreground"
-            aria-label="Expand sidebar"
-          >
-            <PanelLeftOpen className="h-4 w-4" />
-          </button>
-        </div>}
+        <RoleNavigation
+          role="platform-admin"
+          ariaLabel="Platform administration"
+          collapsed={collapsed}
+        />
+        {collapsed && (
+          <div className="m-3 grid gap-2">
+            <button
+              type="button"
+              onClick={toggleSidebar}
+              className="soft-icon h-9 w-9 self-center text-sidebar-foreground hover:text-sidebar-accent-foreground"
+              aria-label="Expand sidebar"
+            >
+              <PanelLeftOpen className="h-4 w-4" />
+            </button>
+          </div>
+        )}
       </aside>
       <div className="min-w-0 flex-1">
         <header

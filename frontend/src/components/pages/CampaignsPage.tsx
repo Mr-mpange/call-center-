@@ -24,7 +24,11 @@ const types: Campaign["type"][] = ["Outbound calls", "Survey", "Reminder"];
 
 export function CampaignsPage() {
   const phone = usePhone();
-  const { items: list, setItems: setList } = useApiCollection<Campaign>("campaigns", [], "campaigns");
+  const { items: list, setItems: setList } = useApiCollection<Campaign>(
+    "campaigns",
+    [],
+    "campaigns",
+  );
   const { items: contacts } = useApiCollection<Contact>("contacts", [], "contacts");
   const [status, setStatus] = useState("all");
   const [type, setType] = useState("all");
@@ -41,20 +45,30 @@ export function CampaignsPage() {
   const conv = list.reduce((s, c) => s + c.conversions, 0);
 
   async function setCampaign(c: Campaign, s: CampaignStatus) {
-    try { await apiPost(`campaigns/${c.id}/${s === "paused" ? "pause" : "resume"}`); } catch (error) { toast.error(error instanceof Error ? error.message : "Campaign status was not saved"); return; }
+    try {
+      await apiPost(`campaigns/${c.id}/${s === "paused" ? "pause" : "resume"}`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Campaign status was not saved");
+      return;
+    }
     setList((l) => l.map((x) => (x.id === c.id ? { ...x, status: s } : x)));
     toast.success(`"${c.name}" is now ${s}`);
   }
   async function dialNext(c: Campaign) {
     const callable = contacts.filter((x) => !x.doNotCall);
     const target = callable[c.reached % Math.max(callable.length, 1)];
-    if (!target) { toast.error("No callable contacts are available"); return; }
+    if (!target) {
+      toast.error("No callable contacts are available");
+      return;
+    }
     try {
-      if (!await phone.dial(target.phone, target.name)) return;
+      if (!(await phone.dial(target.phone, target.name))) return;
       const reachedCount = Math.min(c.contacts, c.reached + 1);
       await apiPatch(`campaigns/${c.id}`, { reached: reachedCount });
       setList((l) => l.map((x) => (x.id === c.id ? { ...x, reached: reachedCount } : x)));
-    } catch (error) { toast.error(error instanceof Error ? error.message : "The outbound call was not started"); }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "The outbound call was not started");
+    }
   }
   async function create() {
     if (!form.name.trim()) {
@@ -63,21 +77,27 @@ export function CampaignsPage() {
     }
     const n = Math.max(0, Number(form.contacts) || 0);
     const candidate: Campaign = {
-        id: `cp${Date.now()}`,
-        name: form.name.trim(),
-        type: form.type,
-        status: "draft",
-        queue: form.queue,
-        contacts: n,
-        reached: 0,
-        conversions: 0,
-        start: new Date().toISOString().slice(0, 10),
-        owner: "You",
-      };
+      id: `cp${Date.now()}`,
+      name: form.name.trim(),
+      type: form.type,
+      status: "draft",
+      queue: form.queue,
+      contacts: n,
+      reached: 0,
+      conversions: 0,
+      start: new Date().toISOString().slice(0, 10),
+      owner: "You",
+    };
     try {
-      const response = await apiPost<{ data?: Campaign; campaign?: Campaign }>("campaigns", candidate);
+      const response = await apiPost<{ data?: Campaign; campaign?: Campaign }>(
+        "campaigns",
+        candidate,
+      );
       setList((l) => [extractData(response, "campaign", candidate), ...l]);
-    } catch (error) { toast.error(error instanceof Error ? error.message : "Campaign was not saved"); return; }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Campaign was not saved");
+      return;
+    }
     setOpen(false);
     setForm({ name: "", type: "Outbound calls", queue: "Sales", contacts: "100" });
     toast.success("Campaign saved as draft");

@@ -34,6 +34,7 @@ export type PermissionName =
   | "Listen / whisper / barge"
   | "Edit queues & IVR"
   | "View analytics"
+  | "Export call recordings"
   | "Manage users & billing";
 
 export type ConfiguredPermission = {
@@ -394,8 +395,8 @@ export function roleFromAppUser(role: AppUser["role"]): NavigationRole {
   return "agent";
 }
 
-export function landingPathForRole(role: string): "/" | "/admin" | "/platform/dashboard" {
-  if (role === "Platform Admin") return "/platform/dashboard";
+export function landingPathForRole(role: string): "/" | "/admin" | "/platform" {
+  if (role === "Platform Admin") return "/platform";
   if (role === "Org Admin") return "/admin";
   return "/";
 }

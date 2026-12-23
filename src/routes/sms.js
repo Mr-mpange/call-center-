@@ -1,5 +1,6 @@
 const express = require('express');
 const at = require('../config/at');
+const dashboardStore = require('../utils/dashboardStore');
 
 const router = express.Router();
 const sms = at.SMS;
@@ -68,8 +69,11 @@ router.post('/bulk', async (req, res) => {
 // POST /sms/inbound — 2-way SMS webhook
 router.post('/inbound', async (req, res) => {
   try {
+    const started = Date.now();
     const { text, from, to, linkId } = req.body;
     console.log('[Inbound SMS]', { text, from, to, linkId });
+    const tenantId = dashboardStore.findTenantIdByNumber(to);
+    if (tenantId) dashboardStore.recordWebhookEvent(tenantId, { event: 'sms.inbound', endpoint: '/sms/inbound', code: 200, ms: Date.now() - started, detail: from || '' });
 
     if (from && typeof text === 'string') {
       const isSandbox = (process.env.AT_USERNAME || 'sandbox') === 'sandbox';

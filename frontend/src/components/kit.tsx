@@ -43,7 +43,9 @@ export function Panel({
     <section data-print-panel className={cn("soft-card rounded-[22px]", className)}>
       {title && (
         <header className="soft-section-header flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-          <h2 className="min-w-0 flex-1 break-words text-sm font-semibold text-card-foreground">{title}</h2>
+          <h2 className="min-w-0 flex-1 break-words text-sm font-semibold text-card-foreground">
+            {title}
+          </h2>
           {action && <div className="shrink-0">{action}</div>}
         </header>
       )}
@@ -70,10 +72,7 @@ export function Stat({
     danger: "bg-destructive",
   }[tone];
   return (
-    <div
-      data-print-card
-      className="soft-card relative overflow-hidden rounded-[20px] p-4"
-    >
+    <div data-print-card className="soft-card relative overflow-hidden rounded-[20px] p-4">
       <span className={cn("absolute inset-y-0 left-0 w-1", bar)} aria-hidden />
       <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
       <p className="mt-2 font-mono text-2xl font-semibold text-card-foreground">{value}</p>
@@ -143,31 +142,61 @@ const statusTone: Record<string, keyof typeof toneMap> = {
 export function StatusBadge({ status, tone }: { status: string; tone?: keyof typeof toneMap }) {
   const t = tone ?? statusTone[status.toLowerCase()] ?? "neutral";
   return (
-    <span
-      className={cn(
-        "inline-flex items-center text-xs font-medium capitalize",
-        toneMap[t],
-      )}
-    >
+    <span className={cn("inline-flex items-center text-xs font-medium capitalize", toneMap[t])}>
       {status.replace(/-/g, " ")}
     </span>
   );
 }
 
+export function QueryStatus({
+  loading,
+  error,
+  empty,
+  emptyTitle,
+  emptyBody,
+  children,
+}: {
+  loading: boolean;
+  error: string | null;
+  empty?: boolean;
+  emptyTitle: string;
+  emptyBody: string;
+  children: ReactNode;
+}) {
+  if (loading) {
+    return (
+      <div className="space-y-3" aria-busy="true" aria-live="polite">
+        <div className="h-10 animate-pulse rounded-xl bg-primary/10" />
+        <div className="h-40 animate-pulse rounded-[18px] bg-primary/10" />
+        <p className="sr-only">Loading records</p>
+      </div>
+    );
+  }
+  if (error) {
+    return <EmptyState title="Could not load this view" body={error} />;
+  }
+  if (empty) {
+    return <EmptyState title={emptyTitle} body={emptyBody} />;
+  }
+  return <>{children}</>;
+}
+
 export function EmptyState({
   title,
   body,
+  description,
   action,
 }: {
   title: string;
-  body: string;
+  body?: string;
+  description?: string;
   action?: ReactNode;
 }) {
   return (
     <div className="surface-recessed flex flex-col items-center justify-center rounded-[18px] px-6 py-12 text-center">
       <Inbox className="h-8 w-8 text-muted-foreground" aria-hidden />
       <p className="mt-3 text-sm font-semibold text-foreground">{title}</p>
-      <p className="mt-1 max-w-sm text-sm text-muted-foreground">{body}</p>
+      <p className="mt-1 max-w-sm text-sm text-muted-foreground">{body ?? description}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
@@ -225,7 +254,13 @@ export function FilterSelectLabel({ children }: { children: ReactNode }) {
 }
 
 /** Opens the browser print dialog; menus, phone and pagers are hidden and tables print every row. */
-export function PrintButton({ label = "Print", className }: { label?: string; className?: string }) {
+export function PrintButton({
+  label = "Print",
+  className,
+}: {
+  label?: string;
+  className?: string;
+}) {
   return (
     <button
       type="button"

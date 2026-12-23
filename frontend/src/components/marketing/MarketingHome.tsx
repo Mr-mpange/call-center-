@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { CallJourneySection } from "./CallJourneySection";
 import { MpangeBrandMark } from "./MpangeBrandMark";
+import { SectionWatermark } from "./SectionWatermark";
 import {
   EditorialVerdictsStage,
   KineticInterstitial,
@@ -633,8 +634,9 @@ export function MarketingHome() {
         <section
           id="products"
           aria-labelledby="products-heading"
-          className="mp-mkt-showcase-section mp-mkt-grain"
+          className="mp-mkt-showcase-section mp-mkt-grain mp-mkt-watermark-host"
         >
+          <SectionWatermark word="Products" tone="dark" />
           <div className="mp-mkt-container">
             <div className="mp-mkt-showcase-intro">
               <div>
@@ -694,9 +696,10 @@ export function MarketingHome() {
         <section
           id="solutions"
           aria-labelledby="solutions-heading"
-          className="mp-mkt-paper-section"
+          className="mp-mkt-paper-section mp-mkt-watermark-host"
           style={{ borderTop: "1px solid var(--mp-line-dark)" }}
         >
+          <SectionWatermark word="Solutions" tone="light" />
           <div className="mp-mkt-container">
             <div
               style={{
@@ -772,9 +775,10 @@ export function MarketingHome() {
         <section
           id="security"
           aria-labelledby="security-heading"
-          className="mp-mkt-paper-section"
+          className="mp-mkt-paper-section mp-mkt-watermark-host"
           style={{ borderTop: "1px solid var(--mp-line-dark)" }}
         >
+          <SectionWatermark word="Security" tone="light" />
           <div className="mp-mkt-container">
             <div style={{ marginBottom: "clamp(2.5rem, 4.5vw, 3.75rem)" }}>
               <span

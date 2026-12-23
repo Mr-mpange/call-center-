@@ -57,6 +57,47 @@
   scroll-margin-top: 84px;
 }
 
+/* Oversized section watermarks, matched to Ventra #work and fitted to the section. */
+.mp-mkt-root .mp-mkt-watermark-host {
+  position: relative;
+  overflow: hidden;
+  container-type: inline-size;
+}
+
+.mp-mkt-section-watermark {
+  position: absolute;
+  top: 1rem;
+  left: clamp(1.25rem, 3.8vw, 3.25rem);
+  right: clamp(1.25rem, 3.8vw, 3.25rem);
+  z-index: 0;
+  margin: 0;
+  max-width: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  font-family: var(--mp-font-display);
+  font-weight: 900;
+  font-stretch: 125%;
+  letter-spacing: -0.03em;
+  line-height: 0.9;
+  /* Fit the full nav label inside the padded section at every viewport. */
+  font-size: min(24vw, calc((100cqi - 2 * clamp(1.25rem, 3.8vw, 3.25rem)) / (var(--wm-chars, 8) * 0.78)));
+}
+
+.mp-mkt-section-watermark.is-dark {
+  color: rgba(242, 239, 232, 0.045);
+}
+
+.mp-mkt-section-watermark.is-light {
+  color: rgba(10, 17, 32, 0.055);
+}
+
+.mp-mkt-watermark-host > :not(.mp-mkt-section-watermark) {
+  position: relative;
+  z-index: 1;
+}
+
 .mp-mkt-container {
   width: 100%;
   max-width: 1360px;
@@ -372,7 +413,7 @@
   background-repeat: repeat;
 }
 
-.mp-mkt-grain > :not(.mp-mkt-hero-watermark) {
+.mp-mkt-grain > :not(.mp-mkt-hero-watermark):not(.mp-mkt-section-watermark) {
   position: relative;
   z-index: 2;
 }
@@ -781,6 +822,7 @@
   padding-top: clamp(4.5rem, 8vw, 7rem);
   padding-bottom: clamp(4.5rem, 8vw, 7rem);
   border-top: 1px solid var(--mp-line-light);
+  overflow: hidden;
 }
 
 .mp-mkt-journey-header {
@@ -980,6 +1022,7 @@
   background-color: var(--mp-paper);
   color: var(--mp-text-dark);
   padding-block: clamp(4.5rem, 8.5vw, 7.5rem);
+  overflow: hidden;
 }
 
 .mp-mkt-editorial-quote {
@@ -2116,6 +2159,7 @@
   color: var(--mp-text-light);
   padding-block: clamp(4.5rem, 8vw, 7.5rem);
   border-top: 1px solid var(--mp-line-light);
+  overflow: hidden;
 }
 
 .mp-mkt-root .mp-mkt-showcase-intro {

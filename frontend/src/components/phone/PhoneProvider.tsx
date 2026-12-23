@@ -648,7 +648,11 @@ export function PhoneProvider({ children }: { children: ReactNode }) {
     const handleEvent = (type: string, data: Record<string, unknown>) => {
       const callId = String(data["callId"] || data["sessionId"] || "");
       if (type === "incoming_call") {
-        offerInbound({ callId, callerNumber: data["callerNumber"], businessName: data["businessName"] });
+        offerInbound({
+          callId,
+          callerNumber: data["callerNumber"],
+          businessName: data["businessName"],
+        });
       } else if (type === "call_answered_elsewhere") {
         pendingInboundRef.current = pendingInboundRef.current.filter(
           (pending) => pending.callId !== callId,
@@ -776,9 +780,7 @@ export function PhoneProvider({ children }: { children: ReactNode }) {
       // the browser SIP endpoint. The SIP INVITE arrives only after the
       // backend claims this call and originates the agent leg.
       sipAuthorizedCallRef.current = inboundSessionId;
-      setCall((current) =>
-        current?.id === c.id ? { ...current, status: "connecting" } : current,
-      );
+      setCall((current) => (current?.id === c.id ? { ...current, status: "connecting" } : current));
       void (async () => {
         try {
           if (navigator.mediaDevices?.getUserMedia) {

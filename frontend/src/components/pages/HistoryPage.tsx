@@ -4,7 +4,7 @@ import { Download, Eye, Phone, PhoneIncoming, PhoneMissed, PhoneOutgoing } from 
 import { AppShell } from "@/components/AppShell";
 import { DataTable, type Column } from "@/components/DataTable";
 import { FilterSelect, matches } from "@/components/FilterSelect";
-import { KpiCard, PageHeader, PrintButton, StatusBadge } from "@/components/kit";
+import { KpiCard, PageHeader, PrintButton, QueryStatus, StatusBadge } from "@/components/kit";
 import { usePhone } from "@/components/phone/PhoneProvider";
 import { Button } from "@/components/ui/button";
 import { fmtDuration, fmtTime } from "@/lib/format";
@@ -18,20 +18,22 @@ export function HistoryPage() {
     direction?: "inbound" | "outbound";
   };
   const phone = usePhone();
-  const { items: backendCalls } = useApiCollection<CallRecord>("calls", [], "calls");
+  const {
+    items: backendCalls,
+    loading,
+    error,
+  } = useApiCollection<CallRecord>("calls", [], "calls");
   const [dir, setDir] = useState(direction ?? "all");
   const [outcome, setOutcome] = useState("all");
   useEffect(() => setDir(direction ?? "all"), [direction]);
 
-  const all = useMemo<CallRecord[]>(
-    () => backendCalls,
-    [backendCalls],
-  );
+  const all = useMemo<CallRecord[]>(() => backendCalls, [backendCalls]);
 
   const rows = all.filter((c) => matches(c.direction, dir) && matches(c.outcome, outcome));
   const inbound = all.filter((c) => c.direction === "inbound").length;
   const missed = all.filter((c) => c.outcome === "missed" || c.outcome === "abandoned").length;
-  const displayCustomer = (value: string | undefined) => value && !/^unknown caller$/i.test(value) ? value : "Customer";
+  const displayCustomer = (value: string | undefined) =>
+    value && !/^unknown caller$/i.test(value) ? value : "Customer";
 
   const columns: Column<CallRecord>[] = [
     {
@@ -59,8 +61,18 @@ export function HistoryPage() {
       sortValue: (c) => c.caller,
     },
     { id: "dir", header: "Type", cell: (c) => <StatusBadge status={c.direction} /> },
-    { id: "queue", header: "Queue", cell: (c) => c.queue || "General", sortValue: (c) => c.queue || "General" },
-    { id: "agent", header: "Agent", cell: (c) => c.agent || "Unassigned", sortValue: (c) => c.agent || "Unassigned" },
+    {
+      id: "queue",
+      header: "Queue",
+      cell: (c) => c.queue || "General",
+      sortValue: (c) => c.queue || "General",
+    },
+    {
+      id: "agent",
+      header: "Agent",
+      cell: (c) => c.agent || "Unassigned",
+      sortValue: (c) => c.agent || "Unassigned",
+    },
     {
       id: "dur",
       header: "Duration",
@@ -158,12 +170,7 @@ export function HistoryPage() {
         </table>
       </section>
       <div data-print-hide className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <KpiCard
-          label="Total calls"
-          value={String(all.length)}
-          icon={Phone}
-          hint="last 2 days"
-        />
+        <KpiCard label="Total calls" value={String(all.length)} icon={Phone} hint="last 2 days" />
         <KpiCard label="Inbound" value={String(inbound)} icon={PhoneIncoming} />
         <KpiCard label="Outbound" value={String(all.length - inbound)} icon={PhoneOutgoing} />
         <KpiCard
@@ -173,31 +180,39 @@ export function HistoryPage() {
           goodWhen="down"
         />
       </div>
-      <DataTable
-        label="Call history"
-        rows={rows}
-        columns={columns}
-        rowKey={(c) => c.id}
-        initialQuery={q}
-        searchText={(c) => `${c.caller} ${c.phone} ${c.agent} ${c.queue} ${c.id}`}
-        searchPlaceholder="Search customer, number, agent…"
-        toolbar={
-          <>
-            <FilterSelect
-              label="Types"
-              value={dir}
-              onChange={setDir}
-              options={["inbound", "outbound"]}
-            />
-            <FilterSelect
-              label="Outcomes"
-              value={outcome}
-              onChange={setOutcome}
-              options={["resolved", "missed", "abandoned", "escalated", "voicemail"]}
-            />
-          </>
-        }
-      />
+      <QueryStatus
+        loading={loading}
+        error={error}
+        empty={!loading && !error && rows.length === 0}
+        emptyTitle="No calls recorded"
+        emptyBody="Completed inbound and outbound calls will appear here."
+      >
+        <DataTable
+          label="Call history"
+          rows={rows}
+          columns={columns}
+          rowKey={(c) => c.id}
+          initialQuery={q}
+          searchText={(c) => `${c.caller} ${c.phone} ${c.agent} ${c.queue} ${c.id}`}
+          searchPlaceholder="Search customer, number, agent…"
+          toolbar={
+            <>
+              <FilterSelect
+                label="Types"
+                value={dir}
+                onChange={setDir}
+                options={["inbound", "outbound"]}
+              />
+              <FilterSelect
+                label="Outcomes"
+                value={outcome}
+                onChange={setOutcome}
+                options={["resolved", "missed", "abandoned", "escalated", "voicemail"]}
+              />
+            </>
+          }
+        />
+      </QueryStatus>
     </AppShell>
   );
 }

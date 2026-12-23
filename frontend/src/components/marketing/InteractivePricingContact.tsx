@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { SectionWatermark } from "./SectionWatermark";
 
 export type QuoteScope = {
   seats: string;
@@ -121,8 +122,9 @@ export function InteractivePricingSection({
       ref={sectionRef}
       id="pricing"
       aria-labelledby="pricing-heading"
-      className={`mp-mkt-paper-section mp-mkt-reveal-section ${revealed ? "is-revealed" : ""}`}
+      className={`mp-mkt-paper-section mp-mkt-reveal-section mp-mkt-watermark-host ${revealed ? "is-revealed" : ""}`}
     >
+      <SectionWatermark word="Pricing" tone="light" />
       <div className="mp-mkt-container">
         <div className="mp-mkt-pricing-head">
           <div>
@@ -469,8 +471,9 @@ Please share onboarding steps and a quote for our team.`,
       ref={sectionRef}
       id="contact"
       aria-labelledby="closing-heading"
-      className={`mp-mkt-vc ${motionReady ? "mp-mkt-vc--motion" : ""} ${revealed ? "is-revealed" : ""}`}
+      className={`mp-mkt-vc mp-mkt-watermark-host ${motionReady ? "mp-mkt-vc--motion" : ""} ${revealed ? "is-revealed" : ""}`}
     >
+      <SectionWatermark word="Contact" tone="dark" />
       <div className="mp-mkt-vc-inner">
         <div className="mp-mkt-vc-reveal mp-mkt-vc-reveal--head" style={{ transitionDelay: "0ms" }}>
           <p className="mp-mkt-vc-eyebrow">Start the conversation</p>
