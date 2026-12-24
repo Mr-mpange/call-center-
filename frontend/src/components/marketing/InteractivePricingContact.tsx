@@ -50,6 +50,92 @@ const MODULE_OPTIONS = [
   },
 ] as const;
 
+/* --------------------------------------------------------------------------
+   Illustrative package estimate.
+   The repository contains NO approved plan rates (billing invoices are per-tenant
+   usage records, and platform plan names carry no prices). Every figure below is
+   an ILLUSTRATIVE placeholder in TZS, labelled as such in the UI, and lives in this
+   single object so approved rates can be swapped in later.
+   -------------------------------------------------------------------------- */
+export const ILLUSTRATIVE_RATES = {
+  currency: "TZS",
+  illustrative: true,
+  seats: {
+    "1–5 operators": 120_000,
+    "6–20 operators": 360_000,
+    "21–50 operators": 780_000,
+    "50+ operators": null,
+  } as Record<string, number | null>,
+  numbers: {
+    "1–2 business numbers": 30_000,
+    "3–10 business numbers": 90_000,
+    "10+ business numbers": 180_000,
+  } as Record<string, number | null>,
+  structure: {
+    "Single organization": 0,
+    "Multi-tenant / Group": 250_000,
+  } as Record<string, number | null>,
+  modules: {
+    "Voice & IVR Routing": 0,
+    "Support Workspace & Tickets": 60_000,
+    "Reporting & Analytics": 40_000,
+    "AI Emerging Preview (Kiswahili)": 80_000,
+  } as Record<string, number | null>,
+  /** Annual billing shows 12 months at the price of this many months. */
+  annualMonthsCharged: 10,
+} as const;
+
+export type PackageEstimate = {
+  tier: string;
+  custom: boolean;
+  lines: { label: string; detail: string; amount: number | null }[];
+  monthly: number | null;
+  annual: number | null;
+};
+
+export function estimatePackage(scope: QuoteScope): PackageEstimate {
+  const seatRate = ILLUSTRATIVE_RATES.seats[scope.seats] ?? null;
+  const numberRate = ILLUSTRATIVE_RATES.numbers[scope.numbers] ?? null;
+  const structureRate = ILLUSTRATIVE_RATES.structure[scope.orgMode] ?? null;
+  const custom = scope.seats.startsWith("50+") || seatRate === null;
+  const multi = scope.orgMode === "Multi-tenant / Group";
+
+  let tier = "Starter Desk";
+  if (custom) tier = "Custom Enterprise";
+  else if (multi || scope.seats.startsWith("21")) tier = "Enterprise Multi-Tenant";
+  else if (scope.seats.startsWith("6")) tier = "Growth Operations";
+
+  const lines: PackageEstimate["lines"] = [
+    { label: "Operator seats", detail: scope.seats, amount: seatRate },
+    { label: "Business phone numbers", detail: scope.numbers, amount: numberRate },
+    { label: "Workspace structure", detail: scope.orgMode, amount: structureRate },
+    ...scope.modules.map((m) => ({
+      label: "Module",
+      detail: m,
+      amount: ILLUSTRATIVE_RATES.modules[m] ?? 0,
+    })),
+  ];
+
+  if (custom) return { tier, custom: true, lines, monthly: null, annual: null };
+
+  const monthly = lines.reduce((sum, l) => sum + (l.amount ?? 0), 0);
+  const annual = monthly * ILLUSTRATIVE_RATES.annualMonthsCharged;
+  return { tier, custom: false, lines, monthly, annual };
+}
+
+export function formatTzs(amount: number): string {
+  return `${ILLUSTRATIVE_RATES.currency} ${Math.round(amount).toLocaleString("en-US")}`;
+}
+
+export function formatPackageSummary(scope: QuoteScope): string {
+  const est = estimatePackage(scope);
+  const amount =
+    est.custom || est.monthly === null
+      ? "Custom quote"
+      : `${formatTzs(est.monthly)}/month illustrative estimate`;
+  return `${est.tier} · ${amount} · ${formatQuoteScopeSummary(scope)}`;
+}
+
 export function formatQuoteScopeSummary(scope: QuoteScope): string {
   const mods = scope.modules.length > 0 ? scope.modules.join(", ") : "Core workspace";
   return `${scope.seats} · ${scope.numbers} · ${scope.orgMode} · Modules: ${mods}`;
@@ -67,6 +153,8 @@ export function InteractivePricingSection({
   const sectionRef = useRef<HTMLElement | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [motionReady, setMotionReady] = useState(false);
+  const [billing, setBilling] = useState<"monthly" | "annual">("monthly");
+  const estimate = estimatePackage(scope);
 
   useEffect(() => {
     // Only hide content for the entrance reveal after hydration, so no-JS renders stay visible.
@@ -109,6 +197,12 @@ export function InteractivePricingSection({
         JSON.stringify({
           ...scope,
           summary: formatQuoteScopeSummary(scope),
+          packageSummary: formatPackageSummary(scope),
+          packageTier: estimate.tier,
+          billing,
+          estimatedMonthly: estimate.monthly,
+          estimatedAnnual: estimate.annual,
+          estimateIllustrative: true,
           savedAt: new Date().toISOString(),
         }),
       );
@@ -268,43 +362,107 @@ export function InteractivePricingSection({
             </div>
           </div>
 
-          {/* Right column: Live Quote Summary Card */}
+          {/* Right column: Live package card */}
           <aside className="mp-mkt-quote-summary" aria-live="polite">
-            <div className="mp-mkt-quote-card">
+            <div className="mp-mkt-quote-card mp-mkt-package-card">
               <div className="mp-mkt-quote-top">
-                <span className="mp-mkt-mono" style={{ color: "var(--mp-blue-bright)" }}>
-                  CUSTOM DEPLOYMENT QUOTE
-                </span>
-                <h3 className="mp-mkt-quote-title">Request a quote</h3>
-                <p className="mp-mkt-quote-sub">
-                  Pricing is scoped around your exact numbers, call routing flow, and operator seats
-                  — no invented public tiers.
-                </p>
+                <div className="mp-mkt-package-top-row">
+                  <span className="mp-mkt-mono" style={{ color: "var(--mp-blue-bright)" }}>
+                    Your package
+                  </span>
+                  <div className="mp-mkt-billing-toggle" role="group" aria-label="Billing period">
+                    <button
+                      type="button"
+                      className={billing === "monthly" ? "is-active" : ""}
+                      aria-pressed={billing === "monthly"}
+                      onClick={() => setBilling("monthly")}
+                    >
+                      Monthly
+                    </button>
+                    <button
+                      type="button"
+                      className={billing === "annual" ? "is-active" : ""}
+                      aria-pressed={billing === "annual"}
+                      onClick={() => setBilling("annual")}
+                    >
+                      Annual
+                    </button>
+                  </div>
+                </div>
+                <h3 className="mp-mkt-quote-title mp-mkt-package-tier" data-testid="package-tier">
+                  {estimate.tier}
+                </h3>
+
+                <div className="mp-mkt-package-amount-block">
+                  <span className="mp-mkt-mono mp-mkt-package-flag">
+                    Estimated {billing} package · Illustrative
+                  </span>
+                  {estimate.custom || estimate.monthly === null ? (
+                    <p className="mp-mkt-package-amount" data-testid="package-amount">
+                      Custom quote
+                    </p>
+                  ) : (
+                    <p className="mp-mkt-package-amount" data-testid="package-amount">
+                      <span className="mp-mkt-package-currency">TZS</span>
+                      {(billing === "monthly"
+                        ? estimate.monthly
+                        : (estimate.annual ?? 0)
+                      ).toLocaleString("en-US")}
+                      <span className="mp-mkt-package-period">
+                        /{billing === "monthly" ? "month" : "year"}
+                      </span>
+                    </p>
+                  )}
+                  <p className="mp-mkt-package-note">
+                    {estimate.custom
+                      ? "Teams above 50 operators are scoped individually with our team."
+                      : billing === "annual"
+                        ? `12 months for the price of ${ILLUSTRATIVE_RATES.annualMonthsCharged} · ${formatTzs(estimate.monthly ?? 0)}/month`
+                        : "Illustrative estimate — final approved pricing confirmed on onboarding."}
+                  </p>
+                  {!estimate.custom && billing === "annual" && (
+                    <p className="mp-mkt-package-note">
+                      Illustrative estimate — final approved pricing confirmed on onboarding.
+                    </p>
+                  )}
+                </div>
               </div>
 
-              <dl className="mp-mkt-quote-dl">
-                <div>
-                  <dt>Team size</dt>
-                  <dd>{scope.seats}</dd>
-                </div>
-                <div>
-                  <dt>Phone numbers</dt>
-                  <dd>{scope.numbers}</dd>
-                </div>
-                <div>
-                  <dt>Tenant mode</dt>
-                  <dd>{scope.orgMode}</dd>
-                </div>
-                <div>
-                  <dt>Selected modules</dt>
-                  <dd>{scope.modules.join(" · ")}</dd>
-                </div>
-              </dl>
+              <ul className="mp-mkt-package-lines" aria-label="Package breakdown">
+                {estimate.lines.map((line, i) => (
+                  <li key={`${line.label}-${line.detail}-${i}`}>
+                    <span className="mp-mkt-package-line-text">
+                      <span className="mp-mkt-package-line-label">{line.label}</span>
+                      <span className="mp-mkt-package-line-detail">{line.detail}</span>
+                    </span>
+                    <span className="mp-mkt-package-line-amount">
+                      {line.amount === null
+                        ? "Custom"
+                        : line.amount === 0
+                          ? "Included"
+                          : formatTzs(line.amount)}
+                    </span>
+                  </li>
+                ))}
+                {!estimate.custom && estimate.monthly !== null && (
+                  <li className="mp-mkt-package-total">
+                    <span className="mp-mkt-package-line-text">
+                      <span className="mp-mkt-package-line-label">Monthly total</span>
+                    </span>
+                    <span className="mp-mkt-package-line-amount">
+                      {formatTzs(estimate.monthly)}
+                    </span>
+                  </li>
+                )}
+              </ul>
 
               <div className="mp-mkt-quote-actions">
                 <button
                   type="button"
-                  onClick={onSendToContact}
+                  onClick={() => {
+                    persistQuoteIntent();
+                    onSendToContact();
+                  }}
                   className="mp-mkt-btn-accent"
                   style={{ width: "100%" }}
                 >
@@ -407,7 +565,7 @@ export function InteractiveContactSection({
     setForm((prev) => ({
       ...prev,
       inquiryType: "Request a tailored quote",
-      message: `Requested rollout scope: ${summary}.
+      message: `Requested package: ${formatPackageSummary(scope)}.
 
 Please share onboarding steps and a quote for our team.`,
     }));
@@ -450,7 +608,7 @@ Please share onboarding steps and a quote for our team.`,
       inquiryType: form.inquiryType,
       message: trimmedMessage,
       referenceId: `MP-${Date.now().toString(36).toUpperCase().slice(-6)}`,
-      scopeSummary: includeScope ? formatQuoteScopeSummary(scope) : "Standard walkthrough",
+      scopeSummary: includeScope ? formatPackageSummary(scope) : "Standard walkthrough",
       submittedAt: new Date().toISOString(),
     };
 
@@ -511,7 +669,7 @@ Please share onboarding steps and a quote for our team.`,
                     Remove
                   </button>
                 </div>
-                <p>{formatQuoteScopeSummary(scope)}</p>
+                <p>{formatPackageSummary(scope)}</p>
               </div>
             )}
 
