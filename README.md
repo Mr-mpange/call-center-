@@ -1,6 +1,6 @@
 # Mpange AI Call Center
 
-Mpange is a multi-tenant contact-center workspace for handling customer calls and operating a support team. The product combines a React dashboard with a Node.js API and Africa's Talking integrations for voice and messaging workflows.
+Mpange is a multi-tenant contact-center workspace for handling customer calls and operating a support team. The product combines a React dashboard with a Node.js backend API and Africa's Talking voice integration.
 
 ![Illustrated Mpange operational dashboard](docs/dashboard-overview.svg)
 
@@ -23,7 +23,7 @@ flowchart LR
   Caller[Customer / Caller] --> Provider[Africa's Talking]
   Provider --> API[Mpange Node.js API]
   API --> Store[(Tenant-scoped SQLite)]
-  API --> Webhooks[Voice · SMS · USSD · WhatsApp callbacks]
+  API --> Webhooks[Voice callbacks]
   API --> UI[React contact-center dashboard]
   UI --> Team[Agents · Supervisors · Admins]
 ```
@@ -33,7 +33,7 @@ flowchart LR
 | Path | Responsibility |
 | --- | --- |
 | `frontend/` | TanStack Start and React dashboard |
-| `src/` | Express API, provider integrations, routing, and persistence |
+| `src/` (backend) | Express API, provider integrations, routing, and persistence |
 | `docs/` | Product and integration documentation |
 | `openapi.yaml` | OpenAPI 3.0 API specification |
 | `test/` | Node.js backend test suites |
@@ -78,41 +78,11 @@ Use the local URL printed by Vite. Configure the frontend's API base URL as need
 - [NileAGI Phase 1 integration](./docs/NILEAGI.md) — capability matrix, configuration, protected status and usage endpoints, and live-test gate.
 - [Dashboard frontend](./frontend/README.md) — frontend setup and workspace overview.
 
-The sections below document provider setup and API workflows. Dashboard endpoints are tenant-scoped and require the configured authentication policy.
-
-## Prerequisites
-- Node.js 18+
-- Africa's Talking account (Sandbox)
-- Ngrok (for webhooks)
-
-## Setup
-1. Clone or open this project in your IDE.
-2. Create a `.env` file based on `.env.example` and fill in your Africa's Talking credentials:
-   - `AT_USERNAME=sandbox`
-   - `AT_API_KEY=your_sandbox_api_key`
-   - Optionally adjust `PORT` (default 3000)
-   - For WhatsApp, fill (when available in your account):
-     - `AT_WHATSAPP_API_URL` (e.g., `https://content.africastalking.com/whatsapp/send`)
-     - `AT_WHATSAPP_SENDER` (your WhatsApp-enabled number or sender identifier)
-     - `AT_WHATSAPP_WEBHOOK_SECRET` (optional, if AT provides signature verification)
-3. Install dependencies:
-   ```bash
-   npm install
-   ```
-4. Run the server:
-   ```bash
-   npm run dev
-   # or
-   npm start
-   ```
-5. Health check: open http://localhost:3000/health. The route index is available at http://localhost:3000/api.
-
-## API documentation
-The OpenAPI 3.0 / Swagger specification is in [`openapi.yaml`](./openapi.yaml). Import that file into Swagger UI, Swagger Editor, or Postman to browse and try the voice callback, call-log, outbound-call, and dashboard IVR endpoints.
+The `src/` directory is the backend. It contains the Express server, API routes, provider integrations, and persistence code; this repository does not use a separate `backend/` directory. Dashboard endpoints are tenant-scoped and require the configured authentication policy.
 
 ## Frontend dashboard API
 
-The `screenshot-to-pixel` frontend is a call-center console with operator, organization-admin, and platform-admin screens. The backend exposes a tenant-scoped API for those screens under `/api`:
+The `frontend/` application is a call-center console with operator, organization-admin, and platform-admin screens. The backend exposes a tenant-scoped API for those screens under `/api`:
 
 - `GET /api/overview` and `GET /api/analytics` for dashboard metrics.
 - `GET/POST/PATCH/PUT/DELETE /api/contacts`, `/agents`, `/queues`, `/campaigns`, `/callbacks`, `/voicemails`, `/tickets`, `/feedback`, `/integrations`, `/users`, `/phone-numbers`, `/invoices`, and `/audit-log`.
@@ -129,39 +99,17 @@ Dashboard records are empty until created through an API workflow and are persis
 
 To enable tenant switching for an existing account, set `PLATFORM_ADMIN_EMAILS` in the server `.env` to that account's email, separated by commas, then restart the backend and sign in again. This allowlist is server-side; the frontend cannot grant itself Platform Admin access.
 
-## Ngrok (for webhooks)
-Expose your local server:
+## Voice callbacks
+
+For local voice callback testing, expose the API with ngrok:
 ```bash
 ngrok http 3000
 ```
 Copy the https URL, e.g. `https://abc123.ngrok.io`
 
-### Configure Callbacks in Africa's Talking Sandbox Dashboard
-- SMS (2-way inbound): set the Inbound Callback URL to `https://<ngrok>/sms/inbound`
-- USSD: set the Service Callback URL to `https://<ngrok>/ussd` (or `/ussd/callback`)
-- Voice:
-  - Events URL: `https://<ngrok>/voice/events`
-  - Voice callback URL (for inbound calls and call instructions): `https://<your-public-domain>/voice/actions` (alias: `/voice/inbound`). Set this for each Voice-enabled number. For local development, expose the server with ngrok and use its HTTPS URL.
-- WhatsApp:
-  - Inbound/Webhook URL: `https://<ngrok>/whatsapp/webhook`
-
-Note: exact placement may vary in the dashboard under products' settings.
+In the Africa's Talking Voice settings, configure the events URL as `https://<ngrok>/voice/events` and the inbound callback URL as `https://<ngrok>/voice/actions` (alias: `/voice/inbound`).
 
 ## Endpoints
-
-### SMS
-- POST `/sms/send`
-  - Body: `{ "to": "+254700000000" | ["+254700000000", ...], "message": "Hello", "from": "SENDER_ID_OR_SHORTCODE(optional)" }`
-- POST `/sms/bulk`
-  - Body: `{ "recipients": ["+254700000001", "+254700000002"], "message": "Hi all", "from": "optional" }`
-- POST `/sms/inbound` (webhook from AT)
-  - AT posts fields: `text, from, to, date, id, linkId`
-  - Responds `200 OK` quickly. We also try an auto-ack.
-
-### USSD
-- POST `/ussd`
-  - AT posts: `sessionId, serviceCode, phoneNumber, text`
-  - Respond with strings starting with `CON` to continue, or `END` to finish. Select 1 to send an SMS to the caller, or 2 to request airtime for the caller. Both use the same credentials as the direct APIs.
 
 ### Route index
 - GET `/api` lists all currently mounted solutions and their routes.
@@ -250,65 +198,17 @@ AT_VOICE_BUSINESSES='[{"id":"acme","name":"Acme Support","numbers":["+2547110000
 - Every inbound number must already be active for Voice in your Africa's Talking account. In the dashboard, set each number's callback URL to `/voice/actions` on your public HTTPS server. The app reads the called number and chooses its configured business. A number not listed in the configuration receives a truthful unavailable response.
 - Parallel dialing is not an availability-aware queue: it rings every listed human agent for each call. Sequential dialing tries numbers in order. This initial environment-configured router does not track agent availability, handle business hours, keep callers in a queue, or provide a business/agent admin screen.
 
-### Airtime
-- POST `/airtime/send`
-  - Body: `{ "phoneNumber": "+254700000000", "amount": "10", "currencyCode": "KES" }`
-
-### WhatsApp
-- POST `/whatsapp/send`
-  - Body: `{ "to": "+254700000000" | ["+254700000000", ...], "message": "Hello via WhatsApp", "mediaUrl": "optional", "template": { ... } }`
-  - Uses `AT_WHATSAPP_API_URL` and `AT_WHATSAPP_SENDER` env vars. Requires WhatsApp product access in your AT account.
-- POST `/whatsapp/webhook` (webhook from AT WhatsApp)
-  - Configure this in the AT dashboard. Events are acknowledged only after request validation; delivery is not reported as successful by this endpoint.
-  - Set `AT_WHATSAPP_WEBHOOK_SECRET` when the provider supplies signed webhook requests.
-
 ## Testing with curl (Windows PowerShell)
 
-- 1-way SMS
-```powershell
-curl -Method POST -Uri http://localhost:3000/sms/send -Headers @{"Content-Type"="application/json"} -Body '{"to":"+254700000000","message":"Hello from sandbox"}'
-```
-- Bulk SMS
-```powershell
-curl -Method POST -Uri http://localhost:3000/sms/bulk -Headers @{"Content-Type"="application/json"} -Body '{"recipients":["+254700000001","+254700000002"],"message":"Hello bulk"}'
-```
-- Simulate inbound SMS (use ngrok URL when dashboard calls you)
-```powershell
-curl -Method POST -Uri http://localhost:3000/sms/inbound -Headers @{"Content-Type"="application/x-www-form-urlencoded"} -Body 'text=Hi&from=%2B254700000000&to=12345'
-```
-- USSD (local test)
-```powershell
-curl -Method POST -Uri http://localhost:3000/ussd -Headers @{"Content-Type"="application/x-www-form-urlencoded"} -Body 'sessionId=abc&serviceCode=%2A384%2A123%23&phoneNumber=%2B254700000000&text='
-```
-- Voice call (sandbox)
+Place an outbound voice call locally:
+
 ```powershell
 curl -Method POST -Uri http://localhost:3000/voice/call -Headers @{"Content-Type"="application/json"} -Body '{"callFrom":"+254711000000","callTo":"+254700000000"}'
 ```
-- Airtime (sandbox)
-```powershell
-curl -Method POST -Uri http://localhost:3000/airtime/send -Headers @{"Content-Type"="application/json"} -Body '{"phoneNumber":"+254700000000","amount":"10","currencyCode":"KES"}'
-```
-- WhatsApp Send (example)
-```powershell
-curl -Method POST -Uri http://localhost:3000/whatsapp/send -Headers @{"Content-Type"="application/json"} -Body '{
-  "to": "+254700000000",
-  "message": "Hello via WhatsApp"
-}'
-```
-- WhatsApp Webhook (simulate)
-```powershell
-curl -Method POST -Uri http://localhost:3000/whatsapp/webhook -Headers @{"Content-Type"="application/json"} -Body '{
-  "event": "message",
-  "from": "+254700000000",
-  "text": "Hi"
-}'
-```
 
 ## Notes
-- Sandbox may restrict sender IDs, short codes, numbers, and airtime values.
-- For 2-way SMS premium flow (subscriptions, linkId), additional setup is required.
-- Ensure your `.env` is filled with correct sandbox API key and username.
-- For WhatsApp, you need a WhatsApp-enabled sender and the correct REST endpoint from Africa's Talking. Contact AT support or check product docs.
+- Configure `AT_USERNAME` and `AT_API_KEY` for Africa's Talking voice requests.
+- Use a public HTTPS callback URL when testing provider events locally.
 
 ## NileAGI Phase 1 backend integration
 
