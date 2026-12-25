@@ -1,7 +1,84 @@
-# Africa's Talking Voice & Messaging Suite (Node.js)
+# Mpange AI Call Center
 
-This project demonstrates 1-way SMS, 2-way SMS webhook, Bulk SMS, USSD, Voice, Airtime, and WhatsApp using Africa's Talking Sandbox.
-It also includes scaffolding for WhatsApp (inbound webhook and outbound send) via Africa's Talking WhatsApp product.
+Mpange is a multi-tenant contact-center workspace for handling customer calls and operating a support team. The product combines a React dashboard with a Node.js API and Africa's Talking integrations for voice and messaging workflows.
+
+![Illustrated Mpange operational dashboard](docs/dashboard-overview.svg)
+
+*Dashboard layout illustration. Values and names are illustrative; live dashboard data comes from the selected workspace.*
+
+## Product at a glance
+
+| Workspace area | What teams can do |
+| --- | --- |
+| Operations | Review call activity, outcomes, queue performance, agent availability, voicemail, and recent calls |
+| Call handling | Monitor live calls, place outbound calls, manage callbacks, and inspect call history and artifacts |
+| Customer support | Manage contacts, tickets, feedback, campaigns, and team queues |
+| Routing | Configure and simulate IVR flows and manage business call routing |
+| Administration | Manage workspace users, integrations, phone numbers, billing, audit history, and platform tenants |
+
+The dashboard supports agent, supervisor, tenant administrator, and platform administrator workflows. Records are tenant-scoped and stored in SQLite. New workspaces can start with empty operational data and populate it through dashboard workflows and provider events.
+
+```mermaid
+flowchart LR
+  Caller[Customer / Caller] --> Provider[Africa's Talking]
+  Provider --> API[Mpange Node.js API]
+  API --> Store[(Tenant-scoped SQLite)]
+  API --> Webhooks[Voice · SMS · USSD · WhatsApp callbacks]
+  API --> UI[React contact-center dashboard]
+  UI --> Team[Agents · Supervisors · Admins]
+```
+
+## Repository layout
+
+| Path | Responsibility |
+| --- | --- |
+| `frontend/` | TanStack Start and React dashboard |
+| `src/` | Express API, provider integrations, routing, and persistence |
+| `docs/` | Product and integration documentation |
+| `openapi.yaml` | OpenAPI 3.0 API specification |
+| `test/` | Node.js backend test suites |
+
+## Quick start
+
+### Requirements
+
+- Node.js 18 or newer
+- npm
+- Africa's Talking account and credentials for provider-backed workflows
+- A public HTTPS callback URL (for example, ngrok) when testing provider webhooks locally
+
+### Configure the backend
+
+Create `.env` from `.env.example` and set the values needed for your workflows. At minimum, configure `AT_USERNAME` and `AT_API_KEY` for Africa's Talking requests. The sandbox username is usually `sandbox`. Set a strong `AUTH_SECRET` and review the dashboard security settings before exposing the service.
+
+Install and start the API from the repository root:
+
+```bash
+npm install
+npm run dev
+```
+
+The API listens on port `3000` by default. Check `http://localhost:3000/health` for service health and `http://localhost:3000/api` for the mounted route index.
+
+### Start the dashboard
+
+In a second terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Use the local URL printed by Vite. Configure the frontend's API base URL as needed for your local setup; see `frontend/README.md` for frontend-specific notes.
+
+## API and integration guides
+
+- [OpenAPI specification](./openapi.yaml) — import into Swagger UI, Swagger Editor, or Postman.
+- [NileAGI Phase 1 integration](./docs/NILEAGI.md) — capability matrix, configuration, protected status and usage endpoints, and live-test gate.
+- [Dashboard frontend](./frontend/README.md) — frontend setup and workspace overview.
+
+The sections below document provider setup and API workflows. Dashboard endpoints are tenant-scoped and require the configured authentication policy.
 
 ## Prerequisites
 - Node.js 18+
@@ -225,6 +302,7 @@ curl -Method POST -Uri http://localhost:3000/whatsapp/webhook -Headers @{"Conten
   "from": "+254700000000",
   "text": "Hi"
 }'
+```
 
 ## Notes
 - Sandbox may restrict sender IDs, short codes, numbers, and airtime values.
