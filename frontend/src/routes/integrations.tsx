@@ -25,7 +25,7 @@ import { apiPatch, apiPost, useApiCollection } from "@/lib/api";
 
 export const Route = createFileRoute("/integrations")({
   head: () =>
-    pageHead("Integrations", "Phone lines, SMS, WhatsApp, AI, payments and CRM connections."),
+    pageHead("Integrations", "Phone lines, AI, payments and CRM connections."),
   component: IntegrationsPage,
 });
 
@@ -50,6 +50,10 @@ function IntegrationsPage() {
   const rows = webhookEvents.filter(
     (w) => code === "all" || (code === "success" ? w.code < 300 : w.code >= 300),
   );
+  const visibleIntegrations = list.filter((integration) => {
+    const label = `${integration.id} ${integration.name} ${integration.category}`;
+    return !/whatsapp|airtime|ussd|sms/i.test(label);
+  });
   const update = (id: string, patch: Partial<Integration>) =>
     setList((l) => l.map((x) => (x.id === id ? { ...x, ...patch } : x)));
 
@@ -153,7 +157,7 @@ function IntegrationsPage() {
         description="The services your call center is connected to, and whether they are working."
       />
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {list.map((i) => {
+        {visibleIntegrations.map((i) => {
           const Icon = icons[i.category] ?? Database;
           return (
             <div key={i.id} className="soft-card flex flex-col rounded-[18px] p-4">

@@ -1341,7 +1341,9 @@ router.get('/:collection', maybeRequireAuth, (req, res, next) => {
   if (!requireCollectionRead(req, res, store, collectionKey(req.params.collection))) return;
   const result = getRows(store, req.params.collection);
   if (!result) return res.status(404).json({ error: 'Collection not found' });
-  const filtered = result.rows.filter((row) => matchesQuery(row, req.query));
+  const filtered = result.rows
+    .filter((row) => matchesQuery(row, req.query))
+    .filter((row) => req.params.collection !== 'integrations' || !/whatsapp|airtime|ussd|sms/i.test(`${row.id} ${row.name} ${row.category}`));
   const { limit, page, offset } = parsePagination(req.query);
   return listResponse(res, result.key, filtered.slice(offset, offset + limit), page, filtered.length, limit, fallbackAgentForStore(req, store));
 });
