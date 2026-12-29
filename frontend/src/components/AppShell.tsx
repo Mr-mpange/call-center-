@@ -37,7 +37,9 @@ import { useApiCollection } from "@/lib/api";
 import {
   getActiveNavigationItem,
   getNavigation,
+  getShellNavigation,
   type ConfiguredPermission,
+  type NavigationGroup,
   type NavigationRole,
 } from "@/lib/navigation";
 
@@ -231,11 +233,13 @@ function Logo({ collapsed = false }: { collapsed?: boolean }) {
 
 function RoleNavigation({
   role,
+  accountRole,
   onNavigate,
   collapsed = false,
   ariaLabel,
 }: {
   role: NavigationRole;
+  accountRole?: string;
   onNavigate?: (() => void) | undefined;
   collapsed?: boolean;
   ariaLabel: string;
@@ -246,7 +250,13 @@ function RoleNavigation({
     [],
     "rolePermissions",
   );
-  const groups = getNavigation(role, permissions);
+  const groups: NavigationGroup[] =
+    role === "agent" || role === "supervisor"
+      ? getShellNavigation(
+          accountRole ?? (role === "supervisor" ? "Supervisor" : "Agent"),
+          permissions,
+        )
+      : getNavigation(role, permissions);
   const [hydrated, setHydrated] = useState(false);
   useEffect(() => setHydrated(true), []);
   // TanStack Router can attach its active-link attributes before the client
@@ -254,11 +264,30 @@ function RoleNavigation({
   // the first client effect so server and client markup start identical.
   const activeItem = hydrated ? getActiveNavigationItem(groups, pathname) : undefined;
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
+  useEffect(() => {
+    if (!hydrated || !activeItem) return;
+    const frame = window.requestAnimationFrame(() => {
+      const link = document.querySelector<HTMLElement>(`[data-nav-id="${activeItem.id}"]`);
+      const nav = link?.closest("nav");
+      if (!link || !nav) return;
+      const linkBox = link.getBoundingClientRect();
+      const navBox = nav.getBoundingClientRect();
+      if (linkBox.bottom > navBox.bottom - 8) {
+        nav.scrollTop += linkBox.bottom - navBox.bottom + 12;
+      } else if (linkBox.top < navBox.top + 8) {
+        nav.scrollTop -= navBox.top - linkBox.top + 12;
+      }
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [activeItem, hydrated, pathname, groups]);
 
   return (
     <nav
       aria-label={ariaLabel}
-      className={cn("min-h-0 flex-1 space-y-5 overflow-y-auto py-4", collapsed ? "px-2" : "px-3")}
+      className={cn(
+        "min-h-0 flex-1 space-y-5 overflow-y-auto py-4 pb-6",
+        collapsed ? "px-2" : "px-3",
+      )}
     >
       {groups.map((group) =>
         (() => {
@@ -299,6 +328,7 @@ function RoleNavigation({
                       // location before hydration completes on SSR navigations.
                       suppressHydrationWarning
                       data-current={isCurrent ? "true" : "false"}
+                      data-nav-id={id}
                       className={cn(
                         "soft-nav-item group relative min-h-10 items-center gap-3 rounded-xl py-2 text-sm text-sidebar-foreground transition-colors hover:text-sidebar-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
                         collapsed
@@ -329,6 +359,14 @@ function RoleNavigation({
 
 function MobileNavigationMenu({ role, ariaLabel }: { role: NavigationRole; ariaLabel: string }) {
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   return (
     <>
@@ -410,6 +448,15 @@ export function AppShell({ children }: { children: ReactNode }) {
     setNavigationRole(navigationRoleForAccount(String(current.role)));
   }, []);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   if (pathname.startsWith("/admin/")) return <AdminShell>{children}</AdminShell>;
 
   return (
@@ -417,7 +464,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <aside
         data-print-hide
         className={cn(
-          "soft-sidebar sticky top-0 hidden h-screen shrink-0 flex-col bg-sidebar transition-[width] lg:flex",
+          "soft-sidebar sticky top-0 hidden h-screen shrink-0 flex-col overflow-hidden bg-sidebar transition-[width] lg:flex",
           sidebarCollapsed ? "w-[72px]" : "w-60",
         )}
       >
@@ -442,6 +489,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
         <RoleNavigation
           role={navigationRole}
+          accountRole={account.role}
           ariaLabel={`${navigationRoleLabels[navigationRole]} navigation`}
           collapsed={sidebarCollapsed}
         />
@@ -497,6 +545,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
             <RoleNavigation
               role={navigationRole}
+              accountRole={account.role}
               ariaLabel={`${navigationRoleLabels[navigationRole]} navigation`}
               onNavigate={() => setOpen(false)}
             />
@@ -509,9 +558,16 @@ export function AppShell({ children }: { children: ReactNode }) {
           data-print-hide
           className="soft-header sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-border bg-card/95 px-4 backdrop-blur sm:px-6"
         >
-          <button className="lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu">
+          <button
+            className="soft-button soft-icon h-9 w-9 lg:hidden"
+            onClick={() => setOpen(true)}
+            aria-label="Open menu"
+          >
             <Menu className="h-5 w-5" />
           </button>
+          <p className="hidden truncate text-sm font-medium text-foreground md:block">
+            {pathname === "/" ? "Overview" : pathname.replace(/^\//, "").replaceAll("/", " / ")}
+          </p>
 
           <form
             className="relative max-w-md flex-1"
@@ -528,7 +584,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search calls by caller, agent…"
+              placeholder="Search calls"
               aria-label="Search calls"
               className="soft-input h-10 w-full rounded-xl border-0 bg-background pl-8 pr-3 text-sm outline-none"
             />
@@ -573,11 +629,18 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <DropdownMenuLabel>Signed-in account</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
-                  <Link to="/admin/settings">Settings</Link>
+                  <Link to="/profile">Profile</Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link to="/admin/help">Help</Link>
-                </DropdownMenuItem>
+                {account.role === "Org Admin" && (
+                  <>
+                    <DropdownMenuItem asChild>
+                      <Link to="/admin/settings">Profile & settings</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link to="/admin/help">Help</Link>
+                    </DropdownMenuItem>
+                  </>
+                )}
                 <DropdownMenuSeparator />
                 <SignOutMenuItem />
               </DropdownMenuContent>
@@ -605,6 +668,8 @@ function accountInitials(name: string) {
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const [account, setAccount] = useState<Account>({ name: "", role: "Org Admin" });
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   useEffect(() => {
     setAccount(readAccount());
   }, []);
@@ -615,26 +680,61 @@ export function AdminShell({ children }: { children: ReactNode }) {
     <div className="soft-shell flex min-h-screen bg-background">
       <aside
         data-print-hide
-        className="soft-sidebar sticky top-0 hidden h-screen w-60 shrink-0 flex-col bg-sidebar lg:flex"
+        className={cn(
+          "soft-sidebar sticky top-0 hidden h-screen shrink-0 flex-col overflow-hidden bg-sidebar transition-[width] lg:flex",
+          sidebarCollapsed ? "w-[72px]" : "w-60",
+        )}
       >
-        <Link
-          to="/admin"
-          className="border-b border-sidebar-border px-5 py-4"
-          // TanStack Router marks this link active on the client before hydration.
-          suppressHydrationWarning
+        <div
+          className={cn(
+            "flex items-center border-b border-sidebar-border py-4",
+            sidebarCollapsed ? "justify-center px-2" : "justify-between px-5",
+          )}
         >
-          <Logo />
-        </Link>
-        <RoleNavigation role="tenant-admin" ariaLabel="Tenant administration" />
-        <div className="m-3 grid gap-2">
           <Link
-            to="/"
-            className="surface-raised rounded-xl px-3 py-2 text-sm text-sidebar-foreground hover:text-sidebar-accent-foreground"
+            to="/admin"
+            // TanStack Router marks this link active on the client before hydration.
+            suppressHydrationWarning
           >
-            Back to operations
+            <Logo collapsed={sidebarCollapsed} />
           </Link>
-          <LogoutSlider />
+          {!sidebarCollapsed && (
+            <button
+              type="button"
+              onClick={() => setSidebarCollapsed(true)}
+              className="soft-icon h-8 w-8 text-sidebar-foreground"
+              aria-label="Collapse sidebar"
+            >
+              <Menu className="h-4 w-4" />
+            </button>
+          )}
         </div>
+        <RoleNavigation
+          role="tenant-admin"
+          ariaLabel="Tenant administration"
+          collapsed={sidebarCollapsed}
+        />
+        {sidebarCollapsed && (
+          <button
+            type="button"
+            className="soft-icon mx-auto mb-3 h-8 w-8 text-sidebar-foreground"
+            onClick={() => setSidebarCollapsed(false)}
+            aria-label="Expand sidebar"
+          >
+            <PanelLeftOpen className="h-4 w-4" />
+          </button>
+        )}
+        {!sidebarCollapsed && (
+          <div className="m-3 grid shrink-0 gap-2">
+            <Link
+              to="/"
+              className="surface-raised rounded-xl px-3 py-2 text-sm text-sidebar-foreground hover:text-sidebar-accent-foreground"
+            >
+              Back to operations
+            </Link>
+            <LogoutSlider />
+          </div>
+        )}
       </aside>
       <div className="min-w-0 flex-1">
         <header
@@ -705,7 +805,7 @@ export function SuperAdminShell({ children }: { children: ReactNode }) {
       <aside
         data-print-hide
         className={cn(
-          "soft-sidebar sticky top-0 hidden h-screen shrink-0 flex-col bg-sidebar transition-[width] lg:flex",
+          "soft-sidebar sticky top-0 hidden h-screen shrink-0 flex-col overflow-hidden bg-sidebar transition-[width] lg:flex",
           collapsed ? "w-[72px]" : "w-60",
         )}
       >
@@ -792,6 +892,12 @@ export function SuperAdminShell({ children }: { children: ReactNode }) {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
                 <DropdownMenuLabel>Platform account</DropdownMenuLabel>
+                <DropdownMenuItem asChild>
+                  <Link to="/platform/$section" params={{ section: "settings" }}>
+                    Global settings
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
                 <SignOutMenuItem />
               </DropdownMenuContent>
             </DropdownMenu>

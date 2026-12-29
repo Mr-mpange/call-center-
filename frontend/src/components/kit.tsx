@@ -148,6 +148,41 @@ export function StatusBadge({ status, tone }: { status: string; tone?: keyof typ
   );
 }
 
+export function PanelState({
+  loading,
+  error,
+  empty,
+  title,
+  body,
+  action,
+  children,
+}: {
+  loading: boolean;
+  error: string | null;
+  empty: boolean;
+  title: string;
+  body: string;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
+  if (loading) {
+    return (
+      <div className="space-y-3" aria-busy="true" aria-live="polite">
+        <div className="h-10 animate-pulse rounded-xl bg-primary/10" />
+        <div className="h-28 animate-pulse rounded-[18px] bg-primary/10" />
+        <p className="sr-only">Loading {title}</p>
+      </div>
+    );
+  }
+  if (error) {
+    return <EmptyState title={`Could not load ${title.toLowerCase()}`} body={error} />;
+  }
+  if (empty) {
+    return <EmptyState title={title} body={body} action={action} />;
+  }
+  return <>{children}</>;
+}
+
 export function QueryStatus({
   loading,
   error,
@@ -209,6 +244,7 @@ export function KpiCard({
   delta,
   goodWhen = "up",
   hint,
+  title,
 }: {
   label: string;
   value: string;
@@ -216,11 +252,12 @@ export function KpiCard({
   delta?: number | undefined;
   goodWhen?: "up" | "down";
   hint?: string | undefined;
+  title?: string | undefined;
 }) {
   const good = delta === undefined ? true : goodWhen === "up" ? delta >= 0 : delta <= 0;
   const Trend = (delta ?? 0) >= 0 ? TrendingUp : TrendingDown;
   return (
-    <div data-print-card className="soft-card group rounded-[20px] p-4">
+    <div data-print-card className="soft-card group rounded-[20px] p-4" title={title}>
       <div className="flex items-start justify-between">
         <p className="text-xs font-medium text-muted-foreground">{label}</p>
         <span className="soft-icon h-9 w-9 text-accent-foreground">

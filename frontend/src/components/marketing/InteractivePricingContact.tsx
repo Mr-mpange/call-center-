@@ -440,17 +440,23 @@ export function InteractivePricingSection({
                         ? "Custom"
                         : line.amount === 0
                           ? "Included"
-                          : formatTzs(line.amount)}
+                          : formatTzs(
+                              billing === "annual"
+                                ? line.amount * ILLUSTRATIVE_RATES.annualMonthsCharged
+                                : line.amount,
+                            )}
                     </span>
                   </li>
                 ))}
                 {!estimate.custom && estimate.monthly !== null && (
                   <li className="mp-mkt-package-total">
                     <span className="mp-mkt-package-line-text">
-                      <span className="mp-mkt-package-line-label">Monthly total</span>
+                      <span className="mp-mkt-package-line-label">
+                        {billing === "annual" ? "Annual total" : "Monthly total"}
+                      </span>
                     </span>
                     <span className="mp-mkt-package-line-amount">
-                      {formatTzs(estimate.monthly)}
+                      {formatTzs(billing === "annual" ? (estimate.annual ?? 0) : estimate.monthly)}
                     </span>
                   </li>
                 )}
