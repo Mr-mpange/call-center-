@@ -2691,7 +2691,7 @@
 }
 
 .mp-mkt-root .mp-mkt-input::placeholder {
-  color: rgba(242, 239, 232, 0.44);
+  color: rgba(242, 239, 232, 0.62);
 }
 
 .mp-mkt-root .mp-mkt-input:focus {
@@ -3044,7 +3044,7 @@
 }
 
 .mp-mkt-root .mp-mkt-vc-input::placeholder {
-  color: rgba(242, 239, 232, 0.4);
+  color: rgba(242, 239, 232, 0.62);
 }
 
 .mp-mkt-root .mp-mkt-vc-input:focus {
@@ -3638,6 +3638,24 @@
   border-top: 3px solid var(--mp-blue);
 }
 
+@media (min-width: 1025px) {
+  .mp-mkt-root .mp-mkt-package-card {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 112px);
+  }
+
+  .mp-mkt-root .mp-mkt-package-lines {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .mp-mkt-root .mp-mkt-quote-actions {
+    flex-shrink: 0;
+  }
+}
+
 .mp-mkt-root .mp-mkt-package-top-row {
   display: flex;
   align-items: center;
@@ -3779,7 +3797,7 @@
   font-weight: 600;
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 1024px) {
   .mp-mkt-root .mp-mkt-quote-summary {
     position: static;
   }
