@@ -454,9 +454,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           {!sidebarCollapsed && (
             <>
               <p className="font-medium text-sidebar-accent-foreground">
-                MPANGE TECHNOLOGY SOLUTION Ltd
+                {account.tenantName || "MPANGE TECHNOLOGY SOLUTION Ltd"}
               </p>
-              <p className="mt-0.5">Enterprise plan · 42 seats</p>
+              <p className="mt-0.5">{account.role || "Workspace"}</p>
             </>
           )}
           {sidebarCollapsed && (
@@ -565,7 +565,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <span className="hidden text-left text-xs leading-tight sm:block">
                   <span className="block font-medium">{account.name || "User"}</span>
                   <span className="text-muted-foreground">
-                    {navigationRoleLabels[navigationRole]}
+                    {account.role || navigationRoleLabels[navigationRole]}
                   </span>
                 </span>
               </DropdownMenuTrigger>
@@ -593,14 +593,36 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 
+function accountInitials(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return "—";
+  return parts
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+}
+
 export function AdminShell({ children }: { children: ReactNode }) {
+  const [account, setAccount] = useState<Account>({ name: "", role: "Org Admin" });
+  useEffect(() => {
+    setAccount(readAccount());
+  }, []);
+  const displayName = account.name || "Account";
+  const displayRole = account.role || "Org Admin";
+
   return (
     <div className="soft-shell flex min-h-screen bg-background">
       <aside
         data-print-hide
         className="soft-sidebar sticky top-0 hidden h-screen w-60 shrink-0 flex-col bg-sidebar lg:flex"
       >
-        <Link to="/admin" className="border-b border-sidebar-border px-5 py-4">
+        <Link
+          to="/admin"
+          className="border-b border-sidebar-border px-5 py-4"
+          // TanStack Router marks this link active on the client before hydration.
+          suppressHydrationWarning
+        >
           <Logo />
         </Link>
         <RoleNavigation role="tenant-admin" ariaLabel="Tenant administration" />
@@ -631,11 +653,11 @@ export function AdminShell({ children }: { children: ReactNode }) {
                 aria-label="Admin profile menu"
               >
                 <span className="soft-icon h-8 w-8 text-xs font-semibold text-accent-foreground">
-                  HA
+                  {accountInitials(displayName)}
                 </span>
                 <span className="hidden text-left text-xs leading-tight sm:block">
-                  <span className="block font-medium">Hassan Ally</span>
-                  <span className="text-muted-foreground">Org Admin</span>
+                  <span className="block font-medium">{displayName}</span>
+                  <span className="text-muted-foreground">{displayRole}</span>
                 </span>
                 <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
               </DropdownMenuTrigger>

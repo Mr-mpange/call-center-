@@ -31,7 +31,7 @@ export const Route = createFileRoute("/")({
   head: () =>
     pageHead(
       "Mpange Call Center — Every customer conversation, one place.",
-      "Inbound calls, outbound follow-up, and customer messaging in one workspace — answered in your business's name.",
+      "Inbound calls, outbound follow-up, and customer support in one workspace — answered in your business's name.",
     ),
   component: HomeEntry,
 });

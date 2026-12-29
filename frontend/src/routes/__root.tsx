@@ -10,7 +10,7 @@ import {
   useLocation,
   useNavigate,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
@@ -149,8 +149,28 @@ function RootComponent() {
     });
   }, []);
 
-  const hasAuthToken =
-    typeof window !== "undefined" && Boolean(window.localStorage.getItem("mpange.auth.token"));
+  // Read the session after mount so the server HTML and the first client render
+  // agree. A signed-in visit to "/" otherwise hydrates the softphone into a
+  // public marketing tree and React replaces the page.
+  const [hasAuthToken, setHasAuthToken] = useState(false);
+  useEffect(() => {
+    const syncAuth = () => {
+      try {
+        setHasAuthToken(Boolean(window.localStorage.getItem("mpange.auth.token")));
+      } catch {
+        setHasAuthToken(false);
+      }
+    };
+    syncAuth();
+    window.addEventListener("mpange:auth-ready", syncAuth);
+    window.addEventListener("mpange:auth-logout", syncAuth);
+    window.addEventListener("storage", syncAuth);
+    return () => {
+      window.removeEventListener("mpange:auth-ready", syncAuth);
+      window.removeEventListener("mpange:auth-logout", syncAuth);
+      window.removeEventListener("storage", syncAuth);
+    };
+  }, []);
   const isPublicMarketing = pathname === "/" && !hasAuthToken;
   const isPublicRoute = pathname === "/login" || pathname === "/register" || isPublicMarketing;
 
