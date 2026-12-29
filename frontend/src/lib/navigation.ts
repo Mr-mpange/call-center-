@@ -85,7 +85,14 @@ export const navigationConfig: Record<NavigationRole, readonly NavigationGroup[]
           label: "My Tasks",
           to: "/callbacks",
           icon: Ticket,
-          match: ["/callbacks", "/tickets"],
+          match: ["/callbacks"],
+        }),
+        item({
+          id: "tickets",
+          label: "Tickets",
+          to: "/tickets",
+          icon: Ticket,
+          match: ["/tickets"],
         }),
         item({
           id: "customers",
@@ -114,6 +121,25 @@ export const navigationConfig: Record<NavigationRole, readonly NavigationGroup[]
           to: "/analytics",
           icon: BarChart3,
           match: ["/analytics"],
+        }),
+      ],
+    },
+    {
+      title: "Tools",
+      items: [
+        item({
+          id: "campaigns",
+          label: "Campaigns",
+          to: "/campaigns",
+          icon: Megaphone,
+          match: ["/campaigns"],
+        }),
+        item({
+          id: "ai-assistant",
+          label: "AI Assistant",
+          to: "/ai-assistant",
+          icon: Sparkles,
+          match: ["/ai-assistant"],
         }),
       ],
     },
@@ -163,6 +189,60 @@ export const navigationConfig: Record<NavigationRole, readonly NavigationGroup[]
         }),
       ],
     },
+    {
+      title: "Workspace",
+      items: [
+        item({
+          id: "customers",
+          label: "Customers",
+          to: "/contacts",
+          icon: Contact,
+          match: ["/contacts"],
+        }),
+        item({
+          id: "call-history",
+          label: "Call History",
+          to: "/history",
+          icon: History,
+          match: ["/history"],
+        }),
+        item({
+          id: "voicemail",
+          label: "Voicemail",
+          to: "/voicemail",
+          icon: Voicemail,
+          match: ["/voicemail"],
+        }),
+        item({
+          id: "callbacks",
+          label: "Callbacks",
+          to: "/callbacks",
+          icon: Ticket,
+          match: ["/callbacks"],
+        }),
+        item({
+          id: "tickets",
+          label: "Tickets",
+          to: "/tickets",
+          icon: Ticket,
+          match: ["/tickets"],
+        }),
+        item({
+          id: "campaigns",
+          label: "Campaigns",
+          to: "/campaigns",
+          icon: Megaphone,
+          match: ["/campaigns"],
+        }),
+        item({
+          id: "ai-assistant",
+          label: "AI Assistant",
+          to: "/ai-assistant",
+          icon: Sparkles,
+          match: ["/ai-assistant"],
+        }),
+      ],
+    },
   ],
   "tenant-admin": [
     {
@@ -183,6 +263,18 @@ export const navigationConfig: Record<NavigationRole, readonly NavigationGroup[]
           permission: "Manage users & billing",
           match: ["/admin/users"],
         }),
+      ],
+    },
+    {
+      title: "Operations",
+      items: [
+        item({
+          id: "admin-live-calls",
+          label: "Live calls",
+          to: "/admin/live-calls",
+          icon: PhoneCall,
+          match: ["/admin/live-calls"],
+        }),
         item({
           id: "call-routing",
           label: "Call Routing",
@@ -200,6 +292,60 @@ export const navigationConfig: Record<NavigationRole, readonly NavigationGroup[]
           match: ["/admin/ivr"],
         }),
         item({
+          id: "admin-agents",
+          label: "Agents",
+          to: "/admin/agents",
+          icon: Users,
+          match: ["/admin/agents"],
+        }),
+        item({
+          id: "admin-customers",
+          label: "Customers",
+          to: "/admin/contacts",
+          icon: Contact,
+          match: ["/admin/contacts"],
+        }),
+        item({
+          id: "admin-history",
+          label: "Call History",
+          to: "/admin/history",
+          icon: History,
+          match: ["/admin/history"],
+        }),
+        item({
+          id: "admin-campaigns",
+          label: "Campaigns",
+          to: "/admin/campaigns",
+          icon: Megaphone,
+          match: ["/admin/campaigns"],
+        }),
+      ],
+    },
+    {
+      title: "Billing",
+      items: [
+        item({
+          id: "admin-billing",
+          label: "Billing",
+          to: "/admin/billing",
+          icon: WalletCards,
+          permission: "Manage users & billing",
+          match: ["/admin/billing"],
+        }),
+        item({
+          id: "admin-minutes",
+          label: "Minutes",
+          to: "/admin/minutes",
+          icon: FileClock,
+          permission: "Manage users & billing",
+          match: ["/admin/minutes"],
+        }),
+      ],
+    },
+    {
+      title: "Administration",
+      items: [
+        item({
           id: "knowledge-base",
           label: "Knowledge Base",
           to: "/admin/help",
@@ -214,6 +360,13 @@ export const navigationConfig: Record<NavigationRole, readonly NavigationGroup[]
           match: ["/admin/support"],
         }),
         item({
+          id: "integrations",
+          label: "Integrations",
+          to: "/integrations",
+          icon: Activity,
+          match: ["/integrations"],
+        }),
+        item({
           id: "admin-reports",
           label: "Reports",
           to: "/admin/analytics",
@@ -222,11 +375,18 @@ export const navigationConfig: Record<NavigationRole, readonly NavigationGroup[]
           match: ["/admin/analytics"],
         }),
         item({
+          id: "admin-audit-log",
+          label: "Audit log",
+          to: "/admin/audit-log",
+          icon: FileClock,
+          match: ["/admin/audit-log"],
+        }),
+        item({
           id: "admin-settings",
           label: "Settings",
           to: "/admin/settings",
           icon: Settings,
-          match: ["/admin/settings", "/admin/audit-log"],
+          match: ["/admin/settings"],
         }),
       ],
     },
@@ -275,6 +435,13 @@ export const navigationConfig: Record<NavigationRole, readonly NavigationGroup[]
           to: "/platform/telephony",
           icon: PhoneCall,
           match: ["/platform/telephony", "/platform/ivr"],
+        }),
+        item({
+          id: "platform-integrations",
+          label: "Integrations",
+          to: "/platform/integrations",
+          icon: Activity,
+          match: ["/platform/integrations"],
         }),
         item({
           id: "ai-usage",
@@ -329,6 +496,13 @@ export const navigationConfig: Record<NavigationRole, readonly NavigationGroup[]
           to: "/platform/audit-logs",
           icon: FileClock,
           match: ["/platform/audit-logs", "/platform/audit-log"],
+        }),
+        item({
+          id: "platform-limits",
+          label: "Limits",
+          to: "/platform/limits",
+          icon: ShieldCheck,
+          match: ["/platform/limits"],
         }),
         item({
           id: "global-settings",
@@ -387,6 +561,96 @@ export function getActiveNavigationItem(groups: readonly NavigationGroup[], path
     .sort((a, b) => (b.match?.[0]?.length ?? b.to.length) - (a.match?.[0]?.length ?? a.to.length));
 
   return matches[0] ?? null;
+}
+
+const orgAdminOperations: readonly NavigationGroup[] = [
+  {
+    title: "Operations",
+    items: [
+      item({ id: "overview", label: "Overview", to: "/", icon: LayoutDashboard, exact: true }),
+      item({
+        id: "call-console",
+        label: "Call Console",
+        to: "/live-calls",
+        icon: PhoneCall,
+        match: ["/live-calls"],
+      }),
+      item({ id: "queues", label: "Queues", to: "/queue", icon: ListOrdered, match: ["/queue"] }),
+      item({ id: "agents", label: "Agents", to: "/agents", icon: Users, match: ["/agents"] }),
+      item({
+        id: "customers",
+        label: "Customers",
+        to: "/contacts",
+        icon: Contact,
+        match: ["/contacts"],
+      }),
+      item({
+        id: "call-history",
+        label: "Call History",
+        to: "/history",
+        icon: History,
+        match: ["/history"],
+      }),
+      item({
+        id: "voicemail",
+        label: "Voicemail",
+        to: "/voicemail",
+        icon: Voicemail,
+        match: ["/voicemail"],
+      }),
+      item({
+        id: "callbacks",
+        label: "Callbacks",
+        to: "/callbacks",
+        icon: Ticket,
+        match: ["/callbacks"],
+      }),
+      item({ id: "tickets", label: "Tickets", to: "/tickets", icon: Ticket, match: ["/tickets"] }),
+      item({
+        id: "campaigns",
+        label: "Campaigns",
+        to: "/campaigns",
+        icon: Megaphone,
+        match: ["/campaigns"],
+      }),
+      item({
+        id: "reports",
+        label: "Reports",
+        to: "/analytics",
+        icon: BarChart3,
+        match: ["/analytics"],
+      }),
+      item({
+        id: "ai-assistant",
+        label: "AI Assistant",
+        to: "/ai-assistant",
+        icon: Sparkles,
+        match: ["/ai-assistant"],
+      }),
+    ],
+  },
+  {
+    title: "Administration",
+    items: [
+      item({
+        id: "admin-console",
+        label: "Admin console",
+        to: "/admin",
+        icon: ShieldCheck,
+        match: ["/admin"],
+      }),
+    ],
+  },
+];
+
+export function getShellNavigation(
+  role: string,
+  permissions: readonly ConfiguredPermission[] = rolePermissions,
+) {
+  if (role === "Org Admin")
+    return orgAdminOperations.map((group) => ({ ...group, items: [...group.items] }));
+  if (role === "Supervisor") return getNavigation("supervisor", permissions);
+  return getNavigation("agent", permissions);
 }
 
 export function roleFromAppUser(role: AppUser["role"]): NavigationRole {

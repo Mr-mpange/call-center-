@@ -12,7 +12,7 @@ import {
   YAxis,
 } from "recharts";
 import { AdminShell } from "@/components/AppShell";
-import { KpiCard, PageHeader, Panel, StatusBadge } from "@/components/kit";
+import { KpiCard, PageHeader, Panel, PanelState, StatusBadge } from "@/components/kit";
 import { Activity, CreditCard, Phone, Users } from "lucide-react";
 import { pageHead } from "@/lib/seo";
 import { useApiCollection, useApiResource } from "@/lib/api";
@@ -41,8 +41,19 @@ const emptyAnalytics = {
 
 function AdminDashboard() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const { value: overview } = useApiResource("overview?range=today", emptyAdmin);
-  const { value: analytics } = useApiResource("analytics?range=today", emptyAnalytics);
+  const {
+    value: overview,
+    loading: overviewLoading,
+    error: overviewError,
+  } = useApiResource("overview?range=today", emptyAdmin);
+  const {
+    value: analytics,
+    loading: analyticsLoading,
+    error: analyticsError,
+  } = useApiResource("analytics?range=today", emptyAnalytics);
+  const volumeEmpty =
+    overview.volume.length === 0 ||
+    overview.volume.every((point) => !point.inbound && !point.outbound && !point.missed);
   const { items: users } = useApiCollection<{ status?: string }>("users", [], "users");
   const outcomeBreakdown = [
     { name: "Resolved", value: analytics.totals.resolved, color: "var(--chart-1)" },
@@ -100,62 +111,81 @@ function AdminDashboard() {
             </div>
           }
         >
-          <div className="h-64">
-            <ResponsiveContainer>
-              <AreaChart data={overview.volume}>
-                <CartesianGrid stroke="var(--border)" vertical={false} />
-                <XAxis dataKey="hour" tick={axisStyle} axisLine={false} tickLine={false} />
-                <YAxis tick={axisStyle} axisLine={false} tickLine={false} width={30} />
-                <Tooltip contentStyle={tooltipStyle} />
-                <Area
-                  type="monotone"
-                  dataKey="inbound"
-                  stroke="var(--chart-1)"
-                  fill="var(--chart-1)"
-                  fillOpacity={0.18}
-                  strokeWidth={2}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="outbound"
-                  stroke="var(--chart-2)"
-                  fill="var(--chart-2)"
-                  fillOpacity={0.08}
-                  strokeWidth={2}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
+          <PanelState
+            loading={overviewLoading}
+            error={overviewError}
+            empty={volumeEmpty}
+            title="No calls yet today"
+            body="Call volume appears here after the first inbound or outbound call."
+          >
+            <div className="h-64">
+              <ResponsiveContainer>
+                <AreaChart data={overview.volume}>
+                  <CartesianGrid stroke="var(--border)" vertical={false} />
+                  <XAxis dataKey="hour" tick={axisStyle} axisLine={false} tickLine={false} />
+                  <YAxis tick={axisStyle} axisLine={false} tickLine={false} width={30} />
+                  <Tooltip contentStyle={tooltipStyle} />
+                  <Area
+                    type="monotone"
+                    dataKey="inbound"
+                    stroke="var(--chart-1)"
+                    fill="var(--chart-1)"
+                    fillOpacity={0.18}
+                    strokeWidth={2}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="outbound"
+                    stroke="var(--chart-2)"
+                    fill="var(--chart-2)"
+                    fillOpacity={0.08}
+                    strokeWidth={2}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </PanelState>
         </Panel>
         <Panel title="Call outcomes">
-          <div className="h-64">
-            <ResponsiveContainer>
-              <PieChart>
-                <Pie
-                  data={outcomeBreakdown}
-                  dataKey="value"
-                  nameKey="name"
-                  innerRadius={54}
-                  outerRadius={88}
-                  paddingAngle={2}
-                  stroke="none"
-                >
-                  {outcomeBreakdown.map((outcome) => (
-                    <Cell key={outcome.name} fill={outcome.color} />
-                  ))}
-                </Pie>
-                <Tooltip contentStyle={tooltipStyle} />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
-          <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
-            {outcomeBreakdown.map((outcome) => (
-              <span key={outcome.name} className="inline-flex items-center gap-1">
-                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: outcome.color }} />
-                {outcome.name}
-              </span>
-            ))}
-          </div>
+          <PanelState
+            loading={analyticsLoading}
+            error={analyticsError}
+            empty={outcomeBreakdown.length === 0}
+            title="No outcomes yet"
+            body="Resolved, missed, and abandoned calls will appear after conversations are completed."
+          >
+            <div className="h-64">
+              <ResponsiveContainer>
+                <PieChart>
+                  <Pie
+                    data={outcomeBreakdown}
+                    dataKey="value"
+                    nameKey="name"
+                    innerRadius={54}
+                    outerRadius={88}
+                    paddingAngle={2}
+                    stroke="none"
+                  >
+                    {outcomeBreakdown.map((outcome) => (
+                      <Cell key={outcome.name} fill={outcome.color} />
+                    ))}
+                  </Pie>
+                  <Tooltip contentStyle={tooltipStyle} />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+              {outcomeBreakdown.map((outcome) => (
+                <span key={outcome.name} className="inline-flex items-center gap-1">
+                  <span
+                    className="h-2 w-2 rounded-full"
+                    style={{ backgroundColor: outcome.color }}
+                  />
+                  {outcome.name}
+                </span>
+              ))}
+            </div>
+          </PanelState>
         </Panel>
       </div>
       <Panel title="Organization status" action={<StatusBadge status="Active" />}>

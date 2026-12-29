@@ -14,7 +14,9 @@ export function PageHeader({
   return (
     <div className="flex flex-col gap-3 border-b border-border/40 pb-5 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="text-2xl font-semibold text-foreground">{title}</h1>
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
+          {title}
+        </h1>
         {description && (
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{description}</p>
         )}
@@ -40,7 +42,7 @@ export function Panel({
   className?: string;
 }) {
   return (
-    <section data-print-panel className={cn("soft-card rounded-[22px]", className)}>
+    <section data-print-panel className={cn("soft-card rounded-md", className)}>
       {title && (
         <header className="soft-section-header flex flex-wrap items-center justify-between gap-2 px-4 py-3">
           <h2 className="min-w-0 flex-1 break-words text-sm font-semibold text-card-foreground">
@@ -72,7 +74,7 @@ export function Stat({
     danger: "bg-destructive",
   }[tone];
   return (
-    <div data-print-card className="soft-card relative overflow-hidden rounded-[20px] p-4">
+    <div data-print-card className="soft-card relative overflow-hidden rounded-md p-4">
       <span className={cn("absolute inset-y-0 left-0 w-1", bar)} aria-hidden />
       <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
       <p className="mt-2 font-mono text-2xl font-semibold text-card-foreground">{value}</p>
@@ -148,6 +150,41 @@ export function StatusBadge({ status, tone }: { status: string; tone?: keyof typ
   );
 }
 
+export function PanelState({
+  loading,
+  error,
+  empty,
+  title,
+  body,
+  action,
+  children,
+}: {
+  loading: boolean;
+  error: string | null;
+  empty: boolean;
+  title: string;
+  body: string;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
+  if (loading) {
+    return (
+      <div className="space-y-3" aria-busy="true" aria-live="polite">
+        <div className="h-4 w-1/3 animate-pulse rounded-sm bg-muted" />
+        <div className="h-28 animate-pulse rounded-md bg-muted" />
+        <p className="sr-only">Loading {title}</p>
+      </div>
+    );
+  }
+  if (error) {
+    return <EmptyState title={`Could not load ${title.toLowerCase()}`} body={error} />;
+  }
+  if (empty) {
+    return <EmptyState title={title} body={body} action={action} />;
+  }
+  return <>{children}</>;
+}
+
 export function QueryStatus({
   loading,
   error,
@@ -193,7 +230,7 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="surface-recessed flex flex-col items-center justify-center rounded-[18px] px-6 py-12 text-center">
+    <div className="surface-recessed flex flex-col items-center justify-center rounded-md px-6 py-10 text-center">
       <Inbox className="h-8 w-8 text-muted-foreground" aria-hidden />
       <p className="mt-3 text-sm font-semibold text-foreground">{title}</p>
       <p className="mt-1 max-w-sm text-sm text-muted-foreground">{body ?? description}</p>
@@ -220,7 +257,7 @@ export function KpiCard({
   const good = delta === undefined ? true : goodWhen === "up" ? delta >= 0 : delta <= 0;
   const Trend = (delta ?? 0) >= 0 ? TrendingUp : TrendingDown;
   return (
-    <div data-print-card className="soft-card group rounded-[20px] p-4">
+    <div data-print-card className="soft-card group rounded-md p-4">
       <div className="flex items-start justify-between">
         <p className="text-xs font-medium text-muted-foreground">{label}</p>
         <span className="soft-icon h-9 w-9 text-accent-foreground">
@@ -266,7 +303,7 @@ export function PrintButton({
       type="button"
       onClick={() => window.print()}
       className={cn(
-        "soft-button inline-flex h-9 items-center gap-2 rounded-xl border-0 bg-background px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted",
+        "soft-button inline-flex h-9 items-center gap-2 rounded-md border border-border bg-card px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted",
         className,
       )}
     >

@@ -15,10 +15,13 @@ describe("role-based navigation", () => {
       "Overview",
       "Call Console",
       "My Tasks",
+      "Tickets",
       "Customers",
       "Call History",
       "Voicemail",
       "My Statistics",
+      "Campaigns",
+      "AI Assistant",
     ]);
   });
 
@@ -30,15 +33,31 @@ describe("role-based navigation", () => {
       "Agents",
       "Quality Reviews",
       "Reports",
+      "Customers",
+      "Call History",
+      "Voicemail",
+      "Callbacks",
+      "Tickets",
+      "Campaigns",
+      "AI Assistant",
     ]);
     expect(labels("tenant-admin")).toEqual([
       "Overview",
       "Users & Roles",
+      "Live calls",
       "Call Routing",
       "Phone & IVR",
+      "Agents",
+      "Customers",
+      "Call History",
+      "Campaigns",
+      "Billing",
+      "Minutes",
       "Knowledge Base",
       "Support",
+      "Integrations",
       "Reports",
+      "Audit log",
       "Settings",
     ]);
     expect(labels("platform-admin")).toEqual([
@@ -47,6 +66,7 @@ describe("role-based navigation", () => {
       "Users",
       "Subscriptions & Billing",
       "Telephony",
+      "Integrations",
       "AI & Usage",
       "Support",
       "Feedback",
@@ -54,6 +74,7 @@ describe("role-based navigation", () => {
       "Platform Health",
       "Security & Access",
       "Audit Logs",
+      "Limits",
       "Global Settings",
     ]);
   });
@@ -63,9 +84,9 @@ describe("role-based navigation", () => {
     const tenant = getNavigation("tenant-admin");
     const platform = getNavigation("platform-admin");
 
-    expect(getActiveNavigationItem(agent, "/tickets")?.id).toBe("my-tasks");
+    expect(getActiveNavigationItem(agent, "/tickets")?.id).toBe("tickets");
     expect(getActiveNavigationItem(agent, "/voicemail")?.id).toBe("voicemail");
-    expect(getActiveNavigationItem(tenant, "/admin/audit-log")?.id).toBe("admin-settings");
+    expect(getActiveNavigationItem(tenant, "/admin/audit-log")?.id).toBe("admin-audit-log");
     expect(getActiveNavigationItem(platform, "/platform/security")?.id).toBe("security-access");
     expect(getActiveNavigationItem(platform, "/platform/audit-logs")?.id).toBe("audit-logs");
   });
