@@ -23,6 +23,7 @@ import { Route as IntegrationsRouteImport } from './routes/integrations'
 import { Route as LiveCallsRouteImport } from './routes/live-calls'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PlatformRouteImport } from './routes/platform'
+import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as QueueRouteImport } from './routes/queue'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as SuperadminRouteImport } from './routes/superadmin'
@@ -116,6 +117,11 @@ const LoginRoute = LoginRouteImport.update({
 const PlatformRoute = PlatformRouteImport.update({
   id: '/platform',
   path: '/platform',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
 const QueueRoute = QueueRouteImport.update({
@@ -254,6 +260,7 @@ export interface FileRoutesByFullPath {
   '/live-calls': typeof LiveCallsRoute
   '/login': typeof LoginRoute
   '/platform': typeof PlatformRouteWithChildren
+  '/profile': typeof ProfileRoute
   '/queue': typeof QueueRoute
   '/register': typeof RegisterRoute
   '/superadmin': typeof SuperadminRouteWithChildren
@@ -293,6 +300,7 @@ export interface FileRoutesByTo {
   '/integrations': typeof IntegrationsRoute
   '/live-calls': typeof LiveCallsRoute
   '/login': typeof LoginRoute
+  '/profile': typeof ProfileRoute
   '/queue': typeof QueueRoute
   '/register': typeof RegisterRoute
   '/superadmin': typeof SuperadminRouteWithChildren
@@ -334,6 +342,7 @@ export interface FileRoutesById {
   '/live-calls': typeof LiveCallsRoute
   '/login': typeof LoginRoute
   '/platform': typeof PlatformRouteWithChildren
+  '/profile': typeof ProfileRoute
   '/queue': typeof QueueRoute
   '/register': typeof RegisterRoute
   '/superadmin': typeof SuperadminRouteWithChildren
@@ -376,6 +385,7 @@ export interface FileRouteTypes {
     | '/live-calls'
     | '/login'
     | '/platform'
+    | '/profile'
     | '/queue'
     | '/register'
     | '/superadmin'
@@ -415,6 +425,7 @@ export interface FileRouteTypes {
     | '/integrations'
     | '/live-calls'
     | '/login'
+    | '/profile'
     | '/queue'
     | '/register'
     | '/superadmin'
@@ -455,6 +466,7 @@ export interface FileRouteTypes {
     | '/live-calls'
     | '/login'
     | '/platform'
+    | '/profile'
     | '/queue'
     | '/register'
     | '/superadmin'
@@ -496,6 +508,7 @@ export interface RootRouteChildren {
   LiveCallsRoute: typeof LiveCallsRoute
   LoginRoute: typeof LoginRoute
   PlatformRoute: typeof PlatformRouteWithChildren
+  ProfileRoute: typeof ProfileRoute
   QueueRoute: typeof QueueRoute
   RegisterRoute: typeof RegisterRoute
   SuperadminRoute: typeof SuperadminRouteWithChildren
@@ -601,6 +614,13 @@ declare module '@tanstack/react-router' {
       path: '/platform'
       fullPath: '/platform'
       preLoaderRoute: typeof PlatformRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/queue': {
@@ -864,6 +884,7 @@ const rootRouteChildren: RootRouteChildren = {
   LiveCallsRoute: LiveCallsRoute,
   LoginRoute: LoginRoute,
   PlatformRoute: PlatformRouteWithChildren,
+  ProfileRoute: ProfileRoute,
   QueueRoute: QueueRoute,
   RegisterRoute: RegisterRoute,
   SuperadminRoute: SuperadminRouteWithChildren,

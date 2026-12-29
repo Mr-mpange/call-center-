@@ -495,7 +495,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         />
         <div
           className={cn(
-            "m-3 rounded-md border border-sidebar-border bg-sidebar-accent text-[11px] text-sidebar-foreground",
+            "surface-recessed m-3 rounded-[18px] text-[11px] text-sidebar-foreground",
             sidebarCollapsed ? "grid place-items-center p-2" : "p-2.5",
           )}
         >
@@ -565,7 +565,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           >
             <Menu className="h-5 w-5" />
           </button>
-          <p className="hidden truncate font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground md:block">
+          <p className="hidden truncate text-sm font-medium text-foreground md:block">
             {pathname === "/" ? "Overview" : pathname.replace(/^\//, "").replaceAll("/", " / ")}
           </p>
 
@@ -586,7 +586,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search calls"
               aria-label="Search calls"
-              className="soft-input h-9 w-full rounded-md border border-border bg-card pl-8 pr-3 text-sm outline-none"
+              className="soft-input h-10 w-full rounded-xl border-0 bg-background pl-8 pr-3 text-sm outline-none"
             />
           </form>
 
@@ -628,6 +628,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               <DropdownMenuContent align="end" className="w-48">
                 <DropdownMenuLabel>Signed-in account</DropdownMenuLabel>
                 <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link to="/profile">Profile</Link>
+                </DropdownMenuItem>
                 {account.role === "Org Admin" && (
                   <>
                     <DropdownMenuItem asChild>
@@ -725,7 +728,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           <div className="m-3 grid shrink-0 gap-2">
             <Link
               to="/"
-              className="rounded-md border border-sidebar-border px-3 py-2 text-sm text-sidebar-foreground hover:text-sidebar-accent-foreground"
+              className="surface-raised rounded-xl px-3 py-2 text-sm text-sidebar-foreground hover:text-sidebar-accent-foreground"
             >
               Back to operations
             </Link>
@@ -740,9 +743,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         >
           <div className="flex items-center gap-2">
             <MobileNavigationMenu role="tenant-admin" ariaLabel="Tenant administration" />
-            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
-              {pathname.replace(/^\//, "").replaceAll("/", " / ")}
-            </p>
+            <p className="text-sm font-medium">Administration</p>
           </div>
           <div className="flex items-center gap-2">
             <ThemeToggle />

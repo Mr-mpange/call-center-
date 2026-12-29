@@ -78,6 +78,7 @@ type OverviewData = {
     queueWaiting: number;
     missed: number;
     agentsAvailable: number;
+    avgWaitSec: number | null;
   };
   liveCalls: unknown[];
   recentCalls: CallRecord[];
@@ -92,7 +93,14 @@ type OverviewData = {
   volume: Array<{ hour: string; inbound: number; outbound: number; missed: number }>;
 };
 const emptyOverview: OverviewData = {
-  metrics: { callsToday: 0, activeCalls: 0, queueWaiting: 0, missed: 0, agentsAvailable: 0 },
+  metrics: {
+    callsToday: 0,
+    activeCalls: 0,
+    queueWaiting: 0,
+    missed: 0,
+    agentsAvailable: 0,
+    avgWaitSec: null,
+  },
   liveCalls: [],
   recentCalls: [],
   agents: [],
@@ -264,10 +272,13 @@ function Overview() {
         />
         <KpiCard
           label="Avg wait"
-          value={fmtDuration(0)}
+          value={
+            overview.metrics.avgWaitSec == null ? "—" : fmtDuration(overview.metrics.avgWaitSec)
+          }
           icon={Clock}
           goodWhen="down"
-          hint="No wait-time aggregate"
+          hint={overview.metrics.avgWaitSec == null ? "Not enough data yet" : "Ring to answer"}
+          title={overview.metrics.avgWaitSec == null ? "Not enough data yet" : undefined}
         />
       </div>
 

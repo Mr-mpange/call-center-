@@ -754,6 +754,14 @@ function getInboundVoiceSession(tenantId, sessionId) {
   ).get(id, String(sessionId || ''), String(sessionId || '')));
 }
 
+function listInboundVoiceSessionsForTenant(tenantId) {
+  const id = ensureTenant(tenantId);
+  const rows = databaseHandle().prepare(
+    'SELECT * FROM inbound_voice_sessions WHERE tenant_id = ? ORDER BY ring_started_at ASC'
+  ).all(id);
+  return rows.map(normalizeInboundVoiceSession);
+}
+
 function listInboundVoiceSessions(tenantId, businessIds = [], statuses = ['ringing']) {
   const id = ensureTenant(tenantId);
   const businesses = Array.from(new Set((businessIds || []).map(String)));
@@ -1071,7 +1079,7 @@ module.exports = {
   getRecordingSource, listRecordingSources, upsertRecordingSource, getTenant, runWithTenant, currentTenantId,
   recordAiUsage, listAiUsage,
   createAiVoiceSession, getAiVoiceSession, updateAiVoiceSession,
-  createInboundVoiceSession, getInboundVoiceSession, listInboundVoiceSessions, claimInboundVoiceSession, rejectInboundVoiceSession, isInboundAgentBusy, updateInboundVoiceSession,
+  createInboundVoiceSession, getInboundVoiceSession, listInboundVoiceSessions, listInboundVoiceSessionsForTenant, claimInboundVoiceSession, rejectInboundVoiceSession, isInboundAgentBusy, updateInboundVoiceSession,
   findInboundVoiceSessionByChannel, findRecentInboundVoiceSession, attachInboundVoiceGateway, recordInboundMediaEvidence,
   findInboundVoiceSessionAnyTenant, findInboundVoiceSessionByChannelAnyTenant,
   findInboundVoiceSessionByAgentChannelAnyTenant, findInboundVoiceSessionByBridgeAnyTenant,

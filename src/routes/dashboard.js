@@ -500,7 +500,7 @@ router.get('/auth/me', maybeRequireAuth, (req, res) => {
     ok: true,
     user: {
       ...safeUser,
-      ...(req.auth?.role === 'Platform Admin' ? { role: 'Platform Admin', tenantId: req.tenantId, tenantName: dashboardStore.getTenant(req.tenantId)?.name || req.tenantId, actingAsTenant: true } : { tenantId: req.tenantId }),
+      ...(req.auth?.role === 'Platform Admin' ? { role: 'Platform Admin', tenantId: req.tenantId, tenantName: dashboardStore.getTenant(req.tenantId)?.name || req.tenantId, actingAsTenant: true } : { tenantId: req.tenantId, tenantName: dashboardStore.getTenant(req.tenantId)?.name || req.tenantId }),
     },
     authenticated: true,
   });
@@ -871,6 +871,23 @@ router.get('/overview', maybeRequireAuth, (req, res) => {
   const store = dashboardStore.read();
   const history = historyForRange(store.history, String(req.query.range || 'today'), req.query.from, req.query.to);
   const missed = history.filter((item) => item.outcome === 'missed' || item.outcome === 'abandoned').length;
+  const answeredSessions = historyForRange(
+    dashboardStore.listInboundVoiceSessionsForTenant(req.tenantId).map((session) => ({ ...session, at: session.ringStartedAt })),
+    String(req.query.range || 'today'),
+    req.query.from,
+    req.query.to,
+  );
+  const waitSamples = answeredSessions.flatMap((session) => {
+    const started = Date.parse(session.ringStartedAt || '');
+    const answered = Date.parse(session.answeredAt || '');
+    if (!Number.isFinite(started) || !Number.isFinite(answered) || answered < started) return [];
+    return [(answered - started) / 1000];
+  });
+  const historyWaits = history.flatMap((call) => {
+    const wait = Number(call.waitSec);
+    return Number.isFinite(wait) && wait >= 0 ? [wait] : [];
+  });
+  const waits = waitSamples.length ? waitSamples : historyWaits;
   return res.json({ ok: true, data: {
     range: req.query.range || 'today',
     metrics: {
@@ -881,6 +898,7 @@ router.get('/overview', maybeRequireAuth, (req, res) => {
       answerRate: history.length ? Math.round(((history.length - missed) / history.length) * 100) : 0,
       agentsAvailable: store.agents.filter((agent) => agent.status === 'available').length,
       queueWaiting: store.queues.reduce((sum, queue) => sum + queue.waiting, 0),
+      avgWaitSec: waits.length ? Math.round(waits.reduce((sum, value) => sum + value, 0) / waits.length) : null,
     },
     liveCalls: store.liveCalls,
     recentCalls: history.slice(0, 10),
